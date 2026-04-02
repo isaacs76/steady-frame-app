@@ -1,0 +1,55 @@
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { LayoutDashboard, Utensils, CheckSquare, TrendingUp, User } from "lucide-react";
+
+const navItems = [
+  { path: "/dashboard", icon: LayoutDashboard, label: "Board" },
+  { path: "/check", icon: CheckSquare, label: "Check" },
+  { path: "/nutrition", icon: Utensils, label: "Nutrition" },
+  { path: "/progression", icon: TrendingUp, label: "Progrès" },
+  { path: "/profil", icon: User, label: "Profil" },
+];
+
+const AppLayout = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      {/* Header */}
+      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border/50 px-5 py-3 flex items-center justify-between">
+        <span className="text-base font-semibold tracking-tight gradient-text">KAIROS</span>
+        <span className="text-xs text-muted-foreground">v1.0</span>
+      </header>
+
+      {/* Content */}
+      <main className="flex-1 pb-20 px-4 sm:px-6 py-5 max-w-2xl mx-auto w-full">
+        <Outlet />
+      </main>
+
+      {/* Bottom Nav */}
+      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-xl border-t border-border/50">
+        <div className="flex items-center justify-around max-w-lg mx-auto py-2">
+          {navItems.map((item) => {
+            const isActive = location.pathname === item.path;
+            return (
+              <button
+                key={item.path}
+                onClick={() => navigate(item.path)}
+                className={`flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-lg transition-colors ${
+                  isActive
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <item.icon className="w-5 h-5" />
+                <span className="text-[10px] font-medium">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+};
+
+export default AppLayout;
