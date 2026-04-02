@@ -21,7 +21,7 @@ const metrics = [
 
 const Dashboard = () => {
   const navigate = useNavigate();
-
+  const dailyQuote = getDailyQuote();
   return (
     <div className="space-y-5 animate-fade-in">
       {/* Greeting */}
