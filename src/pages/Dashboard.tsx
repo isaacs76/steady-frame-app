@@ -1,6 +1,7 @@
 import { TrendingUp, Moon, Flame, Target, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis } from "recharts";
+import { getDailyQuote } from "@/data/mindsetQuotes";
 
 const weekData = [
   { day: "Lun", score: 72 },
