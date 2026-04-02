@@ -1,6 +1,7 @@
 import { TrendingUp, Moon, Flame, Target, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis } from "recharts";
+import { getDailyQuote } from "@/data/mindsetQuotes";
 
 const weekData = [
   { day: "Lun", score: 72 },
@@ -20,7 +21,7 @@ const metrics = [
 
 const Dashboard = () => {
   const navigate = useNavigate();
-
+  const dailyQuote = getDailyQuote();
   return (
     <div className="space-y-5 animate-fade-in">
       {/* Greeting */}
@@ -29,6 +30,12 @@ const Dashboard = () => {
         <p className="text-muted-foreground text-sm mt-0.5">
           Voici ton résumé du jour
         </p>
+      </div>
+
+      {/* Daily Mindset Quote */}
+      <div className="glass-card p-4 border-l-2 border-primary/50">
+        <p className="text-xs italic text-muted-foreground">💡 Mindset du jour</p>
+        <p className="text-sm font-medium mt-1">"{dailyQuote.quote}"</p>
       </div>
 
       {/* Score Card */}
