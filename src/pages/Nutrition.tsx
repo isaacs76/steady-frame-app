@@ -1,11 +1,23 @@
 import { useState } from "react";
-import { Clock, Flame } from "lucide-react";
+import { Clock, Flame, ChefHat } from "lucide-react";
 import { categories, recipes } from "@/data/recipes";
+import { getDailyQuoteByCategory } from "@/data/mindsetQuotes";
 
 const Nutrition = () => {
   const [activeCategory, setActiveCategory] = useState("breakfast");
   const filtered = recipes.filter((r) => r.category === activeCategory);
   const [selectedRecipe, setSelectedRecipe] = useState<string | null>(null);
+
+  const categoryQuoteMap: Record<string, string> = {
+    breakfast: "nutrition",
+    snack: "nutrition",
+    lunch: "nutrition",
+    dinner: "nutrition",
+    "pre-workout": "discipline",
+    "post-workout": "recovery",
+  };
+
+  const dailyQuote = getDailyQuoteByCategory(categoryQuoteMap[activeCategory] || "nutrition");
 
   return (
     <div className="space-y-5 animate-fade-in">
@@ -14,6 +26,12 @@ const Nutrition = () => {
         <p className="text-muted-foreground text-sm mt-0.5">
           Ta bibliothèque de recettes
         </p>
+      </div>
+
+      {/* Daily Mindset Quote */}
+      <div className="glass-card p-4 border-l-2 border-primary/50">
+        <p className="text-xs italic text-muted-foreground">💡 Mindset du jour</p>
+        <p className="text-sm font-medium mt-1">"{dailyQuote.quote}"</p>
       </div>
 
       {/* Category Tabs */}
@@ -57,16 +75,37 @@ const Nutrition = () => {
             </div>
 
             {selectedRecipe === recipe.id && (
-              <div className="mt-3 pt-3 border-t border-border/50 space-y-2 animate-fade-in">
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">Ingrédients</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {recipe.ingredients.map((ing) => (
-                    <span key={ing} className="text-[10px] bg-secondary px-2 py-1 rounded-md text-secondary-foreground">
-                      {ing}
-                    </span>
-                  ))}
+              <div className="mt-3 pt-3 border-t border-border/50 space-y-4 animate-fade-in">
+                {/* Ingrédients */}
+                <div className="space-y-2">
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">Ingrédients</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {recipe.ingredients.map((ing) => (
+                      <span key={ing} className="text-[10px] bg-secondary px-2 py-1 rounded-md text-secondary-foreground">
+                        {ing}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-                <p className="text-[10px] text-muted-foreground mt-2">
+
+                {/* Instructions */}
+                <div className="space-y-2">
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium flex items-center gap-1">
+                    <ChefHat className="w-3 h-3" /> Préparation
+                  </p>
+                  <ol className="space-y-1.5">
+                    {recipe.instructions.map((step, index) => (
+                      <li key={index} className="flex gap-2 text-[11px] text-foreground/80">
+                        <span className="shrink-0 w-5 h-5 rounded-full bg-primary/10 text-primary flex items-center justify-center text-[10px] font-bold">
+                          {index + 1}
+                        </span>
+                        <span className="pt-0.5">{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+
+                <p className="text-[10px] text-muted-foreground">
                   ⏰ Moment recommandé : {recipe.timing}
                 </p>
               </div>
