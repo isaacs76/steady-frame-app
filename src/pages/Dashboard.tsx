@@ -32,6 +32,12 @@ const Dashboard = () => {
         </p>
       </div>
 
+      {/* Daily Mindset Quote */}
+      <div className="glass-card p-4 border-l-2 border-primary/50">
+        <p className="text-xs italic text-muted-foreground">💡 Mindset du jour</p>
+        <p className="text-sm font-medium mt-1">"{dailyQuote.quote}"</p>
+      </div>
+
       {/* Score Card */}
       <div className="glass-card p-5 flex items-center gap-5 premium-shadow">
         <div className="score-ring w-20 h-20 shrink-0">
