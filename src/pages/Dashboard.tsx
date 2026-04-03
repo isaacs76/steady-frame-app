@@ -2,6 +2,7 @@ import { TrendingUp, Moon, Flame, Target, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { getDailyQuote } from "@/data/mindsetQuotes";
+import { useProfile } from "@/hooks/useProfile";
 
 const weekData = [
   { day: "Lun", score: 72 },
@@ -22,11 +23,16 @@ const metrics = [
 const Dashboard = () => {
   const navigate = useNavigate();
   const dailyQuote = getDailyQuote();
+  const { profile } = useProfile();
+
+  const greeting = profile?.first_name
+    ? `Bonjour ${profile.first_name} 👋`
+    : "Bonjour 👋";
+
   return (
     <div className="space-y-5 animate-fade-in">
-      {/* Greeting */}
       <div>
-        <h1 className="text-xl font-bold">Bonjour 👋</h1>
+        <h1 className="text-xl font-bold">{greeting}</h1>
         <p className="text-muted-foreground text-sm mt-0.5">
           Voici ton résumé du jour
         </p>

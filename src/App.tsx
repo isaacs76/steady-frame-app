@@ -12,6 +12,10 @@ import Nutrition from "./pages/Nutrition";
 import Progression from "./pages/Progression";
 import Profile from "./pages/Profile";
 import Calories from "./pages/Calories";
+import Auth from "./pages/Auth";
+import ResetPassword from "./pages/ResetPassword";
+import CoachAdmin from "./pages/CoachAdmin";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 const queryClient = new QueryClient();
 
@@ -23,13 +27,16 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
-          <Route element={<AppLayout />}>
+          <Route path="/auth" element={<Auth />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/check" element={<DailyCheck />} />
             <Route path="/nutrition" element={<Nutrition />} />
             <Route path="/calories" element={<Calories />} />
             <Route path="/progression" element={<Progression />} />
             <Route path="/profil" element={<Profile />} />
+            <Route path="/coach" element={<CoachAdmin />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
