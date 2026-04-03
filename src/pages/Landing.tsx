@@ -44,7 +44,7 @@ const Landing = () => {
             <Button
               size="lg"
               className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-8 py-6 text-base font-medium gap-2 animate-pulse-glow"
-              onClick={() => navigate("/dashboard")}
+              onClick={() => navigate("/auth")}
             >
               Commencer
               <ArrowRight className="w-4 h-4" />
