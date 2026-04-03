@@ -11,6 +11,7 @@ import DailyCheck from "./pages/DailyCheck";
 import Nutrition from "./pages/Nutrition";
 import Progression from "./pages/Progression";
 import Profile from "./pages/Profile";
+import Calories from "./pages/Calories";
 
 const queryClient = new QueryClient();
 
@@ -26,6 +27,7 @@ const App = () => (
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/check" element={<DailyCheck />} />
             <Route path="/nutrition" element={<Nutrition />} />
+            <Route path="/calories" element={<Calories />} />
             <Route path="/progression" element={<Progression />} />
             <Route path="/profil" element={<Profile />} />
           </Route>
