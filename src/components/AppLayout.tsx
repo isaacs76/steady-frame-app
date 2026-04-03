@@ -1,10 +1,11 @@
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Utensils, CheckSquare, TrendingUp, User } from "lucide-react";
+import { LayoutDashboard, Utensils, CheckSquare, TrendingUp, User, Sparkles } from "lucide-react";
 
 const navItems = [
   { path: "/dashboard", icon: LayoutDashboard, label: "Board" },
   { path: "/check", icon: CheckSquare, label: "Check" },
   { path: "/nutrition", icon: Utensils, label: "Nutrition" },
+  { path: "/calories", icon: Sparkles, label: "Calories" },
   { path: "/progression", icon: TrendingUp, label: "Progrès" },
   { path: "/profil", icon: User, label: "Profil" },
 ];
