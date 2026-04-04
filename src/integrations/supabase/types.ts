@@ -77,6 +77,102 @@ export type Database = {
         }
         Relationships: []
       }
+      foods: {
+        Row: {
+          calories_per_100g: number
+          carbs_per_100g: number
+          category: string
+          created_at: string
+          fats_per_100g: number
+          id: string
+          name: string
+          proteins_per_100g: number
+        }
+        Insert: {
+          calories_per_100g: number
+          carbs_per_100g: number
+          category: string
+          created_at?: string
+          fats_per_100g: number
+          id?: string
+          name: string
+          proteins_per_100g: number
+        }
+        Update: {
+          calories_per_100g?: number
+          carbs_per_100g?: number
+          category?: string
+          created_at?: string
+          fats_per_100g?: number
+          id?: string
+          name?: string
+          proteins_per_100g?: number
+        }
+        Relationships: []
+      }
+      meal_items: {
+        Row: {
+          created_at: string
+          food_id: string
+          id: string
+          meal_id: string
+          quantity_grams: number
+        }
+        Insert: {
+          created_at?: string
+          food_id: string
+          id?: string
+          meal_id: string
+          quantity_grams?: number
+        }
+        Update: {
+          created_at?: string
+          food_id?: string
+          id?: string
+          meal_id?: string
+          quantity_grams?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meal_items_food_id_fkey"
+            columns: ["food_id"]
+            isOneToOne: false
+            referencedRelation: "foods"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meal_items_meal_id_fkey"
+            columns: ["meal_id"]
+            isOneToOne: false
+            referencedRelation: "meals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meals: {
+        Row: {
+          created_at: string
+          id: string
+          meal_date: string
+          name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          meal_date?: string
+          name?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          meal_date?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
