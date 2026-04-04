@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Users, FileText, ChevronDown, ChevronUp, Send, Shield } from "lucide-react";
+import { Users, FileText, ChevronDown, ChevronUp, Send, Shield, UtensilsCrossed } from "lucide-react";
 
 interface Member {
   id: string;
@@ -31,6 +31,16 @@ interface CoachNote {
   created_at: string;
 }
 
+interface MealSummary {
+  id: string;
+  name: string;
+  meal_date: string;
+  total_calories: number;
+  total_proteins: number;
+  total_carbs: number;
+  total_fats: number;
+}
+
 const CoachAdmin = () => {
   const { user } = useAuth();
   const [isCoach, setIsCoach] = useState<boolean | null>(null);
@@ -38,6 +48,7 @@ const CoachAdmin = () => {
   const [expandedMember, setExpandedMember] = useState<string | null>(null);
   const [memberChecks, setMemberChecks] = useState<Record<string, DailyCheck[]>>({});
   const [memberNotes, setMemberNotes] = useState<Record<string, CoachNote[]>>({});
+  const [memberMeals, setMemberMeals] = useState<Record<string, MealSummary[]>>({});
   const [newNote, setNewNote] = useState("");
   const [noteMemberId, setNoteMemberId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -72,8 +83,7 @@ const CoachAdmin = () => {
     }
     setExpandedMember(memberId);
 
-    // Load checks and notes in parallel
-    const [checksRes, notesRes] = await Promise.all([
+    const [checksRes, notesRes, mealsRes] = await Promise.all([
       supabase
         .from("daily_checks")
         .select("*")
@@ -86,10 +96,55 @@ const CoachAdmin = () => {
         .eq("member_id", memberId)
         .order("created_at", { ascending: false })
         .limit(10),
+      supabase
+        .from("meals")
+        .select("id, name, meal_date")
+        .eq("user_id", memberId)
+        .order("meal_date", { ascending: false })
+        .limit(10),
     ]);
 
     setMemberChecks((prev) => ({ ...prev, [memberId]: checksRes.data || [] }));
     setMemberNotes((prev) => ({ ...prev, [memberId]: notesRes.data || [] }));
+
+    // Calculate meal totals
+    const meals = mealsRes.data || [];
+    if (meals.length > 0) {
+      const mealIds = meals.map((m) => m.id);
+      const { data: items } = await supabase
+        .from("meal_items")
+        .select("meal_id, quantity_grams, food_id, foods(calories_per_100g, proteins_per_100g, carbs_per_100g, fats_per_100g)")
+        .in("meal_id", mealIds);
+
+      const mealSummaries: MealSummary[] = meals.map((meal) => {
+        const mealItemsData = (items || []).filter((it: any) => it.meal_id === meal.id);
+        const totals = mealItemsData.reduce(
+          (acc: any, it: any) => {
+            const q = Number(it.quantity_grams) / 100;
+            const f = it.foods as any;
+            return {
+              calories: acc.calories + Number(f?.calories_per_100g || 0) * q,
+              proteins: acc.proteins + Number(f?.proteins_per_100g || 0) * q,
+              carbs: acc.carbs + Number(f?.carbs_per_100g || 0) * q,
+              fats: acc.fats + Number(f?.fats_per_100g || 0) * q,
+            };
+          },
+          { calories: 0, proteins: 0, carbs: 0, fats: 0 }
+        );
+        return {
+          id: meal.id,
+          name: meal.name,
+          meal_date: meal.meal_date,
+          total_calories: Math.round(totals.calories),
+          total_proteins: Math.round(totals.proteins),
+          total_carbs: Math.round(totals.carbs),
+          total_fats: Math.round(totals.fats),
+        };
+      });
+      setMemberMeals((prev) => ({ ...prev, [memberId]: mealSummaries }));
+    } else {
+      setMemberMeals((prev) => ({ ...prev, [memberId]: [] }));
+    }
   };
 
   const addNote = async (memberId: string) => {
@@ -106,7 +161,6 @@ const CoachAdmin = () => {
     toast.success("Note ajoutée");
     setNewNote("");
     setNoteMemberId(null);
-    // Refresh notes
     const { data } = await supabase
       .from("coach_notes")
       .select("id, content, created_at")
@@ -150,6 +204,7 @@ const CoachAdmin = () => {
           const isExpanded = expandedMember === member.id;
           const checks = memberChecks[member.id] || [];
           const notes = memberNotes[member.id] || [];
+          const meals = memberMeals[member.id] || [];
 
           return (
             <div key={member.id} className="glass-card overflow-hidden">
@@ -204,6 +259,36 @@ const CoachAdmin = () => {
                             <div>
                               <p className="text-[10px] text-muted-foreground">Sport</p>
                               <p className="text-xs font-medium">{c.training ? "✓" : "✗"}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Meals */}
+                  <div>
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1">
+                      <UtensilsCrossed className="w-3 h-3" />
+                      Derniers repas
+                    </h3>
+                    {meals.length === 0 ? (
+                      <p className="text-xs text-muted-foreground">Aucun repas enregistré</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {meals.map((m) => (
+                          <div key={m.id} className="bg-secondary/50 rounded-lg p-3">
+                            <div className="flex justify-between items-center">
+                              <p className="text-xs font-medium">{m.name}</p>
+                              <p className="text-[10px] text-muted-foreground">
+                                {new Date(m.meal_date).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" })}
+                              </p>
+                            </div>
+                            <div className="flex gap-3 mt-1.5">
+                              <span className="text-[10px] font-semibold">{m.total_calories} kcal</span>
+                              <span className="text-[10px] text-muted-foreground">{m.total_proteins}g P</span>
+                              <span className="text-[10px] text-muted-foreground">{m.total_carbs}g G</span>
+                              <span className="text-[10px] text-muted-foreground">{m.total_fats}g L</span>
                             </div>
                           </div>
                         ))}
