@@ -1,5 +1,5 @@
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Utensils, CheckSquare, TrendingUp, User, Sparkles, Shield } from "lucide-react";
+import { LayoutDashboard, Utensils, CheckSquare, TrendingUp, User, UtensilsCrossed, Shield } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
