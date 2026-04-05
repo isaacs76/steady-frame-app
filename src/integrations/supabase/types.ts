@@ -175,28 +175,43 @@ export type Database = {
       }
       profiles: {
         Row: {
+          activity_level: string | null
+          age: number | null
           created_at: string
           first_name: string
           goal: string | null
+          height_cm: number | null
           id: string
           last_name: string | null
+          sex: string | null
           updated_at: string
+          weight_kg: number | null
         }
         Insert: {
+          activity_level?: string | null
+          age?: number | null
           created_at?: string
           first_name?: string
           goal?: string | null
+          height_cm?: number | null
           id: string
           last_name?: string | null
+          sex?: string | null
           updated_at?: string
+          weight_kg?: number | null
         }
         Update: {
+          activity_level?: string | null
+          age?: number | null
           created_at?: string
           first_name?: string
           goal?: string | null
+          height_cm?: number | null
           id?: string
           last_name?: string | null
+          sex?: string | null
           updated_at?: string
+          weight_kg?: number | null
         }
         Relationships: []
       }
