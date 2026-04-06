@@ -1,11 +1,8 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
-import {
-  Search, Plus, Trash2, Flame, Beef, Wheat, Droplets,
-  ChevronDown, UtensilsCrossed, Save, X
-} from "lucide-react";
+import { Search, Plus, Trash2, Flame, Beef, Wheat, Droplets, Save, X } from "lucide-react";
 
 type Food = {
   id: string;
@@ -17,10 +14,7 @@ type Food = {
   fats_per_100g: number;
 };
 
-type MealItem = {
-  food: Food;
-  quantity: number;
-};
+type MealItem = { food: Food; quantity: number };
 
 const CATEGORIES = [
   "Toutes", "Protéines", "Féculents", "Légumes", "Fruits",
@@ -40,23 +34,17 @@ const Calories = () => {
   const [customGrams, setCustomGrams] = useState("100");
   const [saving, setSaving] = useState(false);
   const [loadingFoods, setLoadingFoods] = useState(true);
+  const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    loadFoods();
+    const load = async () => {
+      const { data, error } = await supabase.from("foods").select("*").order("name");
+      if (error) toast.error("Erreur de chargement");
+      setFoods((data as Food[]) || []);
+      setLoadingFoods(false);
+    };
+    load();
   }, []);
-
-  const loadFoods = async () => {
-    const { data, error } = await supabase
-      .from("foods")
-      .select("*")
-      .order("name");
-    if (error) {
-      toast.error("Erreur de chargement des aliments");
-      console.error(error);
-    }
-    setFoods((data as Food[]) || []);
-    setLoadingFoods(false);
-  };
 
   const filtered = useMemo(() => {
     return foods.filter((f) => {
@@ -71,10 +59,6 @@ const Calories = () => {
     setSelectedFood(null);
     setCustomGrams("100");
     toast.success(`${food.name} ajouté (${grams}g)`);
-  };
-
-  const removeFromMeal = (index: number) => {
-    setMealItems((prev) => prev.filter((_, i) => i !== index));
   };
 
   const totals = useMemo(() => {
@@ -101,7 +85,6 @@ const Calories = () => {
         .insert({ user_id: user.id, name: mealName })
         .select("id")
         .single();
-
       if (mealError) throw mealError;
 
       const items = mealItems.map((item) => ({
@@ -109,16 +92,14 @@ const Calories = () => {
         food_id: item.food.id,
         quantity_grams: item.quantity,
       }));
+      const { error } = await supabase.from("meal_items").insert(items);
+      if (error) throw error;
 
-      const { error: itemsError } = await supabase.from("meal_items").insert(items);
-      if (itemsError) throw itemsError;
-
-      toast.success("Repas enregistré !");
+      toast.success("Repas enregistré");
       setMealItems([]);
       setMealName("Mon repas");
-    } catch (e) {
+    } catch {
       toast.error("Erreur lors de l'enregistrement");
-      console.error(e);
     } finally {
       setSaving(false);
     }
@@ -127,31 +108,27 @@ const Calories = () => {
   return (
     <div className="space-y-5 animate-fade-in">
       <div>
-        <h1 className="text-xl font-bold">Calculateur Nutrition</h1>
+        <h1 className="text-xl font-bold">Calculateur</h1>
         <p className="text-muted-foreground text-sm mt-0.5">
-          Compose ton repas, obtiens tes macros instantanément
+          Compose ton repas, obtiens tes macros
         </p>
       </div>
 
-      {/* Meal summary - always visible when items exist */}
+      {/* Meal Summary */}
       {mealItems.length > 0 && (
-        <div className="glass-card p-4 space-y-3">
+        <div className="glass-card p-4 space-y-3 premium-shadow">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <UtensilsCrossed className="w-4 h-4 text-primary" />
-              <input
-                value={mealName}
-                onChange={(e) => setMealName(e.target.value)}
-                className="bg-transparent text-sm font-semibold border-b border-transparent focus:border-primary/50 outline-none"
-              />
-            </div>
+            <input
+              value={mealName}
+              onChange={(e) => setMealName(e.target.value)}
+              className="bg-transparent text-sm font-semibold border-b border-transparent focus:border-primary/50 outline-none"
+            />
             <span className="text-xs text-muted-foreground">
               {mealItems.length} aliment{mealItems.length > 1 ? "s" : ""}
             </span>
           </div>
 
-          {/* Totals */}
-          <div className="flex items-center justify-center gap-2 py-2">
+          <div className="flex items-center justify-center gap-2 py-1">
             <Flame className="w-5 h-5 text-primary" />
             <span className="text-3xl font-bold">{Math.round(totals.calories)}</span>
             <span className="text-muted-foreground text-sm mt-1">kcal</span>
@@ -171,25 +148,21 @@ const Calories = () => {
             ))}
           </div>
 
-          {/* Items list */}
           <div className="space-y-1.5">
-            {mealItems.map((item, i) => {
-              const cal = (item.food.calories_per_100g * item.quantity) / 100;
-              return (
-                <div key={i} className="flex items-center justify-between py-1.5 px-2 bg-secondary/30 rounded-lg">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-medium truncate">{item.food.name}</p>
-                    <p className="text-[10px] text-muted-foreground">{item.quantity}g</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <p className="text-xs font-semibold">{Math.round(cal)} kcal</p>
-                    <button onClick={() => removeFromMeal(i)} className="text-muted-foreground hover:text-destructive transition-colors">
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+            {mealItems.map((item, i) => (
+              <div key={i} className="flex items-center justify-between py-1.5 px-2 bg-secondary/30 rounded-lg">
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-medium truncate">{item.food.name}</p>
+                  <p className="text-[10px] text-muted-foreground">{item.quantity}g</p>
                 </div>
-              );
-            })}
+                <div className="flex items-center gap-2">
+                  <p className="text-xs font-semibold">{Math.round(item.food.calories_per_100g * item.quantity / 100)} kcal</p>
+                  <button onClick={() => setMealItems((prev) => prev.filter((_, idx) => idx !== i))} className="text-muted-foreground hover:text-destructive transition-colors">
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
 
           <button
@@ -203,7 +176,7 @@ const Calories = () => {
         </div>
       )}
 
-      {/* Food selector modal */}
+      {/* Gram Selector */}
       {selectedFood && (
         <div className="glass-card p-4 space-y-3 border border-primary/30">
           <div className="flex items-center justify-between">
@@ -213,10 +186,9 @@ const Calories = () => {
             </button>
           </div>
           <p className="text-[10px] text-muted-foreground">
-            Pour 100g : {selectedFood.calories_per_100g} kcal · {selectedFood.proteins_per_100g}g P · {selectedFood.carbs_per_100g}g G · {selectedFood.fats_per_100g}g L
+            Pour 100g : {selectedFood.calories_per_100g} kcal | {selectedFood.proteins_per_100g}g P | {selectedFood.carbs_per_100g}g G | {selectedFood.fats_per_100g}g L
           </p>
 
-          {/* Quick grams */}
           <div className="grid grid-cols-3 gap-2">
             {QUICK_GRAMS.map((g) => (
               <button
@@ -229,7 +201,6 @@ const Calories = () => {
             ))}
           </div>
 
-          {/* Custom grams */}
           <div className="flex gap-2">
             <input
               type="number"
@@ -247,26 +218,26 @@ const Calories = () => {
             </button>
           </div>
 
-          {/* Live preview */}
           {customGrams && Number(customGrams) > 0 && (
             <div className="bg-secondary/30 rounded-lg p-2 text-center">
               <p className="text-xs text-muted-foreground">
-                Pour {customGrams}g : <span className="font-semibold text-foreground">
-                  {Math.round((selectedFood.calories_per_100g * Number(customGrams)) / 100)} kcal
-                </span> · {((selectedFood.proteins_per_100g * Number(customGrams)) / 100).toFixed(1)}g P
-                · {((selectedFood.carbs_per_100g * Number(customGrams)) / 100).toFixed(1)}g G
-                · {((selectedFood.fats_per_100g * Number(customGrams)) / 100).toFixed(1)}g L
+                {customGrams}g = <span className="font-semibold text-foreground">
+                  {Math.round(selectedFood.calories_per_100g * Number(customGrams) / 100)} kcal
+                </span> | {(selectedFood.proteins_per_100g * Number(customGrams) / 100).toFixed(1)}g P
+                | {(selectedFood.carbs_per_100g * Number(customGrams) / 100).toFixed(1)}g G
+                | {(selectedFood.fats_per_100g * Number(customGrams) / 100).toFixed(1)}g L
               </p>
             </div>
           )}
         </div>
       )}
 
-      {/* Search */}
-      <div className="glass-card p-3 space-y-3">
+      {/* Search & Filter */}
+      <div className="space-y-3">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
+            ref={searchRef}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Rechercher un aliment..."
@@ -274,8 +245,7 @@ const Calories = () => {
           />
         </div>
 
-        {/* Category filter */}
-        <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-hide">
+        <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
@@ -292,7 +262,7 @@ const Calories = () => {
         </div>
       </div>
 
-      {/* Food list */}
+      {/* Food List */}
       {loadingFoods ? (
         <div className="flex justify-center py-10">
           <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
@@ -313,7 +283,7 @@ const Calories = () => {
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-medium truncate">{food.name}</p>
                 <p className="text-[10px] text-muted-foreground">
-                  {food.proteins_per_100g}g P · {food.carbs_per_100g}g G · {food.fats_per_100g}g L
+                  {food.proteins_per_100g}g P | {food.carbs_per_100g}g G | {food.fats_per_100g}g L
                 </p>
               </div>
               <div className="text-right ml-3 shrink-0">

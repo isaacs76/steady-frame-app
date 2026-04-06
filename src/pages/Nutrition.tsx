@@ -1,37 +1,35 @@
 import { useState } from "react";
-import { Clock, Flame, ChefHat } from "lucide-react";
+import { Clock, Flame, ChefHat, Search } from "lucide-react";
 import { categories, recipes, getRecipeImage } from "@/data/recipes";
-import { getDailyQuoteByCategory } from "@/data/mindsetQuotes";
 
 const Nutrition = () => {
   const [activeCategory, setActiveCategory] = useState("breakfast");
-  const filtered = recipes.filter((r) => r.category === activeCategory);
+  const [searchTerm, setSearchTerm] = useState("");
+  const filtered = recipes.filter((r) => {
+    const matchCat = r.category === activeCategory;
+    const matchSearch = !searchTerm || r.name.toLowerCase().includes(searchTerm.toLowerCase());
+    return matchCat && matchSearch;
+  });
   const [selectedRecipe, setSelectedRecipe] = useState<string | null>(null);
-
-  const categoryQuoteMap: Record<string, string> = {
-    breakfast: "nutrition",
-    snack: "nutrition",
-    lunch: "nutrition",
-    dinner: "nutrition",
-    "pre-workout": "discipline",
-    "post-workout": "recovery",
-  };
-
-  const dailyQuote = getDailyQuoteByCategory(categoryQuoteMap[activeCategory] || "nutrition");
 
   return (
     <div className="space-y-5 animate-fade-in">
       <div>
         <h1 className="text-xl font-bold">Recettes</h1>
         <p className="text-muted-foreground text-sm mt-0.5">
-          Ta bibliothèque de recettes
+          {recipes.length} recettes disponibles
         </p>
       </div>
 
-      {/* Daily Mindset Quote */}
-      <div className="glass-card p-4 border-l-2 border-primary/50">
-        <p className="text-xs italic text-muted-foreground">💡 Mindset du jour</p>
-        <p className="text-sm font-medium mt-1">"{dailyQuote.quote}"</p>
+      {/* Search */}
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <input
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          placeholder="Rechercher une recette..."
+          className="w-full bg-secondary/50 border border-border/50 rounded-lg pl-9 pr-3 py-2.5 text-sm placeholder:text-muted-foreground/50 outline-none focus:ring-1 focus:ring-primary/50"
+        />
       </div>
 
       {/* Category Tabs */}
@@ -46,13 +44,16 @@ const Nutrition = () => {
                 : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
             }`}
           >
-            {cat.emoji} {cat.label}
+            {cat.label}
           </button>
         ))}
       </div>
 
       {/* Recipes */}
       <div className="space-y-3">
+        {filtered.length === 0 && (
+          <p className="text-center text-sm text-muted-foreground py-6">Aucune recette trouvée</p>
+        )}
         {filtered.map((recipe) => (
           <button
             key={recipe.id}
@@ -79,6 +80,24 @@ const Nutrition = () => {
 
             {selectedRecipe === recipe.id && (
               <div className="mt-3 pt-3 border-t border-border/50 space-y-4 animate-fade-in">
+                {/* Macros */}
+                {recipe.macros && (
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="bg-secondary/50 rounded-lg p-2 text-center">
+                      <p className="text-xs font-semibold">{recipe.macros.proteins}g</p>
+                      <p className="text-[10px] text-muted-foreground">Protéines</p>
+                    </div>
+                    <div className="bg-secondary/50 rounded-lg p-2 text-center">
+                      <p className="text-xs font-semibold">{recipe.macros.carbs}g</p>
+                      <p className="text-[10px] text-muted-foreground">Glucides</p>
+                    </div>
+                    <div className="bg-secondary/50 rounded-lg p-2 text-center">
+                      <p className="text-xs font-semibold">{recipe.macros.fats}g</p>
+                      <p className="text-[10px] text-muted-foreground">Lipides</p>
+                    </div>
+                  </div>
+                )}
+
                 <div className="space-y-2">
                   <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">Ingrédients</p>
                   <div className="flex flex-wrap gap-1.5">
@@ -107,7 +126,7 @@ const Nutrition = () => {
                 </div>
 
                 <p className="text-[10px] text-muted-foreground">
-                  ⏰ Moment recommandé : {recipe.timing}
+                  Moment recommandé : {recipe.timing}
                 </p>
               </div>
             )}
