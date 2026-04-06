@@ -8,7 +8,7 @@ export type Recipe = {
   timing: string;
   ingredients: string[];
   instructions: string[];
-  image: string;
+  image?: string;
 };
 
 const recipeImages: Record<string, string> = {
