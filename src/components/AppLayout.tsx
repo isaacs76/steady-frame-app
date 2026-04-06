@@ -7,8 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 const navItems = [
   { path: "/dashboard", icon: LayoutDashboard, label: "Board" },
   { path: "/check", icon: CheckSquare, label: "Check" },
-  { path: "/nutrition", icon: Utensils, label: "Nutrition" },
-  { path: "/calories", icon: UtensilsCrossed, label: "Nutrition" },
+  { path: "/nutrition", icon: Utensils, label: "Recettes" },
+  { path: "/calories", icon: UtensilsCrossed, label: "Calories" },
   { path: "/progression", icon: TrendingUp, label: "Progrès" },
   { path: "/profil", icon: User, label: "Profil" },
 ];

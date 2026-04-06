@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Clock, Flame, ChefHat } from "lucide-react";
-import { categories, recipes } from "@/data/recipes";
+import { categories, recipes, getRecipeImage } from "@/data/recipes";
 import { getDailyQuoteByCategory } from "@/data/mindsetQuotes";
 
 const Nutrition = () => {
@@ -22,7 +22,7 @@ const Nutrition = () => {
   return (
     <div className="space-y-5 animate-fade-in">
       <div>
-        <h1 className="text-xl font-bold">Nutrition</h1>
+        <h1 className="text-xl font-bold">Recettes</h1>
         <p className="text-muted-foreground text-sm mt-0.5">
           Ta bibliothèque de recettes
         </p>
@@ -59,7 +59,10 @@ const Nutrition = () => {
             onClick={() => setSelectedRecipe(selectedRecipe === recipe.id ? null : recipe.id)}
             className="w-full glass-card p-4 text-left hover:border-primary/30 transition-all"
           >
-            <div className="flex items-start justify-between">
+            <div className="flex items-start gap-3">
+              <div className="w-12 h-12 rounded-xl bg-secondary flex items-center justify-center text-2xl shrink-0">
+                {getRecipeImage(recipe.id)}
+              </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold">{recipe.name}</p>
                 <p className="text-[10px] text-primary mt-1">{recipe.benefit}</p>
@@ -76,7 +79,6 @@ const Nutrition = () => {
 
             {selectedRecipe === recipe.id && (
               <div className="mt-3 pt-3 border-t border-border/50 space-y-4 animate-fade-in">
-                {/* Ingrédients */}
                 <div className="space-y-2">
                   <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">Ingrédients</p>
                   <div className="flex flex-wrap gap-1.5">
@@ -88,7 +90,6 @@ const Nutrition = () => {
                   </div>
                 </div>
 
-                {/* Instructions */}
                 <div className="space-y-2">
                   <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium flex items-center gap-1">
                     <ChefHat className="w-3 h-3" /> Préparation

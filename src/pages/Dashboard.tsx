@@ -4,7 +4,6 @@ import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { getDailyQuote } from "@/data/mindsetQuotes";
 import { useProfile } from "@/hooks/useProfile";
 import DailyPlan from "@/components/DailyPlan";
-import CraquageMode from "@/components/CraquageMode";
 
 const weekData = [
   { day: "Lun", score: 72 },
@@ -70,9 +69,6 @@ const Dashboard = () => {
 
       {/* Daily Plan */}
       <DailyPlan />
-
-      {/* Craquage Mode */}
-      <CraquageMode />
 
       {/* Metrics */}
       <div className="grid grid-cols-3 gap-3">

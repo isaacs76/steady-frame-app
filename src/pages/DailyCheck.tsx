@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const questions = [
   { id: "energy", label: "Ton niveau d'énergie", emoji: "⚡" },
@@ -27,15 +30,36 @@ const getRecommendation = (score: number) => {
 };
 
 const DailyCheck = () => {
+  const { user } = useAuth();
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const allAnswered = questions.every((q) => answers[q.id] !== undefined);
   const totalScore = Object.values(answers).reduce((a, b) => a + b, 0);
   const recommendation = getRecommendation(totalScore);
 
-  const handleSubmit = () => {
-    if (allAnswered) setSubmitted(true);
+  const handleSubmit = async () => {
+    if (!allAnswered || !user) return;
+    setSaving(true);
+    try {
+      const { error } = await supabase.from("daily_checks").insert({
+        user_id: user.id,
+        energy: answers.energy,
+        mood: answers.motivation,
+        sleep_hours: answers.sleep,
+        nutrition_score: answers.nutrition,
+        training: answers.discipline >= 4,
+        notes: `Score: ${totalScore}/30 | Stress: ${answers.stress}/5`,
+      });
+      if (error) throw error;
+      toast.success("Check sauvegardé !");
+      setSubmitted(true);
+    } catch {
+      toast.error("Erreur lors de la sauvegarde");
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (submitted) {
@@ -131,10 +155,10 @@ const DailyCheck = () => {
 
       <Button
         className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
-        disabled={!allAnswered}
+        disabled={!allAnswered || saving}
         onClick={handleSubmit}
       >
-        Valider mon check
+        {saving ? "Sauvegarde..." : "Valider mon check"}
       </Button>
     </div>
   );
