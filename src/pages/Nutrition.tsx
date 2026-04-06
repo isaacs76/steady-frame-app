@@ -80,24 +80,6 @@ const Nutrition = () => {
 
             {selectedRecipe === recipe.id && (
               <div className="mt-3 pt-3 border-t border-border/50 space-y-4 animate-fade-in">
-                {/* Macros */}
-                {recipe.macros && (
-                  <div className="grid grid-cols-3 gap-2">
-                    <div className="bg-secondary/50 rounded-lg p-2 text-center">
-                      <p className="text-xs font-semibold">{recipe.macros.proteins}g</p>
-                      <p className="text-[10px] text-muted-foreground">Protéines</p>
-                    </div>
-                    <div className="bg-secondary/50 rounded-lg p-2 text-center">
-                      <p className="text-xs font-semibold">{recipe.macros.carbs}g</p>
-                      <p className="text-[10px] text-muted-foreground">Glucides</p>
-                    </div>
-                    <div className="bg-secondary/50 rounded-lg p-2 text-center">
-                      <p className="text-xs font-semibold">{recipe.macros.fats}g</p>
-                      <p className="text-[10px] text-muted-foreground">Lipides</p>
-                    </div>
-                  </div>
-                )}
-
                 <div className="space-y-2">
                   <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">Ingrédients</p>
                   <div className="flex flex-wrap gap-1.5">
