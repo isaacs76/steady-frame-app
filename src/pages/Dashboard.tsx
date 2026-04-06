@@ -1,127 +1,181 @@
-import { TrendingUp, Moon, Flame, Target, ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { TrendingUp, Moon, Flame, Target, ArrowRight, Calendar } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { getDailyQuote } from "@/data/mindsetQuotes";
 import { useProfile } from "@/hooks/useProfile";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 import DailyPlan from "@/components/DailyPlan";
-
-const weekData = [
-  { day: "Lun", score: 72 },
-  { day: "Mar", score: 78 },
-  { day: "Mer", score: 65 },
-  { day: "Jeu", score: 82 },
-  { day: "Ven", score: 88 },
-  { day: "Sam", score: 74 },
-  { day: "Dim", score: 80 },
-];
-
-const metrics = [
-  { label: "Discipline", value: "82%", icon: Target, trend: "+5%" },
-  { label: "Énergie", value: "7/10", icon: Flame, trend: "+1" },
-  { label: "Sommeil", value: "7.5h", icon: Moon, trend: "+0.5h" },
-];
 
 const Dashboard = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const dailyQuote = getDailyQuote();
   const { profile } = useProfile();
+  const [weekData, setWeekData] = useState<{ day: string; score: number }[]>([]);
+  const [stats, setStats] = useState({ energy: "–", sleep: "–", streak: 0, todayDone: false });
+
+  useEffect(() => {
+    if (!user) return;
+    const load = async () => {
+      const { data: checks } = await supabase
+        .from("daily_checks")
+        .select("check_date, energy, mood, sleep_hours, nutrition_score")
+        .eq("user_id", user.id)
+        .order("check_date", { ascending: false })
+        .limit(7);
+
+      if (checks && checks.length > 0) {
+        const days = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
+        const chartData = checks.reverse().map((c) => {
+          const d = new Date(c.check_date);
+          const avg = Math.round(
+            ((c.energy || 0) + (c.mood || 0) + (c.nutrition_score || 0)) / 3 * 20
+          );
+          return { day: days[d.getDay()], score: Math.min(avg, 100) };
+        });
+        setWeekData(chartData);
+
+        const latest = checks[checks.length - 1];
+        const today = new Date().toISOString().split("T")[0];
+        
+        let streak = 0;
+        const sorted = [...checks].reverse();
+        for (const c of sorted) {
+          if (c.energy) streak++;
+          else break;
+        }
+
+        setStats({
+          energy: latest.energy ? `${latest.energy}/5` : "–",
+          sleep: latest.sleep_hours ? `${latest.sleep_hours}h` : "–",
+          streak,
+          todayDone: sorted[0]?.check_date === today,
+        });
+      }
+    };
+    load();
+  }, [user]);
 
   const greeting = profile?.first_name
-    ? `Bonjour ${profile.first_name} 👋`
-    : "Bonjour 👋";
+    ? `Bonjour ${profile.first_name}`
+    : "Bonjour";
+
+  const todayFormatted = new Date().toLocaleDateString("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+
+  const totalScore = weekData.length > 0
+    ? Math.round(weekData.reduce((a, b) => a + b.score, 0) / weekData.length)
+    : null;
 
   return (
     <div className="space-y-5 animate-fade-in">
       <div>
         <h1 className="text-xl font-bold">{greeting}</h1>
-        <p className="text-muted-foreground text-sm mt-0.5">
-          Voici ton résumé du jour
-        </p>
+        <p className="text-muted-foreground text-sm mt-0.5 capitalize">{todayFormatted}</p>
       </div>
 
-      {/* Daily Mindset Quote */}
+      {/* Mindset */}
       <div className="glass-card p-4 border-l-2 border-primary/50">
-        <p className="text-xs italic text-muted-foreground">💡 Mindset du jour</p>
-        <p className="text-sm font-medium mt-1">"{dailyQuote.quote}"</p>
+        <p className="text-sm font-medium leading-relaxed">"{dailyQuote.quote}"</p>
       </div>
 
-      {/* Score Card */}
+      {/* Score + CTA */}
       <div className="glass-card p-5 flex items-center gap-5 premium-shadow">
         <div className="score-ring w-20 h-20 shrink-0">
           <div className="text-center">
-            <span className="text-2xl font-bold gradient-text">78</span>
+            <span className="text-2xl font-bold gradient-text">{totalScore ?? "–"}</span>
             <p className="text-[9px] text-muted-foreground">/ 100</p>
           </div>
         </div>
         <div className="flex-1 min-w-0">
-          <p className="font-semibold text-sm">Score du jour</p>
+          <p className="font-semibold text-sm">Score moyen</p>
           <p className="text-muted-foreground text-xs mt-1 leading-relaxed">
-            Aujourd'hui, ton focus doit être la constance. Reste simple et tiens ton cadre.
+            {stats.todayDone
+              ? "Check du jour effectué. Reste constant."
+              : "Fais ton check pour voir ton score."}
           </p>
-          <button
-            onClick={() => navigate("/check")}
-            className="inline-flex items-center gap-1 text-primary text-xs font-medium mt-2 hover:underline"
-          >
-            Faire mon check <ArrowRight className="w-3 h-3" />
-          </button>
+          {!stats.todayDone && (
+            <button
+              onClick={() => navigate("/check")}
+              className="inline-flex items-center gap-1 text-primary text-xs font-medium mt-2 hover:underline"
+            >
+              Faire mon check <ArrowRight className="w-3 h-3" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Metrics */}
+      <div className="grid grid-cols-3 gap-3">
+        <div className="glass-card p-3.5 space-y-2">
+          <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
+            <Flame className="w-3.5 h-3.5 text-primary" />
+          </div>
+          <p className="text-lg font-bold">{stats.energy}</p>
+          <span className="text-[10px] text-muted-foreground">Énergie</span>
+        </div>
+        <div className="glass-card p-3.5 space-y-2">
+          <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
+            <Moon className="w-3.5 h-3.5 text-primary" />
+          </div>
+          <p className="text-lg font-bold">{stats.sleep}</p>
+          <span className="text-[10px] text-muted-foreground">Sommeil</span>
+        </div>
+        <div className="glass-card p-3.5 space-y-2">
+          <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
+            <Target className="w-3.5 h-3.5 text-primary" />
+          </div>
+          <p className="text-lg font-bold">{stats.streak}j</p>
+          <span className="text-[10px] text-muted-foreground">Série</span>
         </div>
       </div>
 
       {/* Daily Plan */}
       <DailyPlan />
 
-      {/* Metrics */}
-      <div className="grid grid-cols-3 gap-3">
-        {metrics.map((m) => (
-          <div key={m.label} className="glass-card p-3.5 space-y-2">
-            <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
-              <m.icon className="w-3.5 h-3.5 text-primary" />
-            </div>
-            <p className="text-lg font-bold">{m.value}</p>
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] text-muted-foreground">{m.label}</span>
-              <span className="text-[10px] text-primary font-medium">{m.trend}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-
       {/* Chart */}
-      <div className="glass-card p-5 space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold">Évolution hebdo</h2>
-          <div className="flex items-center gap-1 text-primary text-xs">
-            <TrendingUp className="w-3 h-3" />
-            <span className="font-medium">+8%</span>
+      {weekData.length > 0 && (
+        <div className="glass-card p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold">Évolution récente</h2>
+            <div className="flex items-center gap-1 text-primary text-xs">
+              <TrendingUp className="w-3 h-3" />
+              <span className="font-medium">{weekData.length}j</span>
+            </div>
+          </div>
+          <div className="h-32">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={weekData}>
+                <defs>
+                  <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
+                    <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <XAxis
+                  dataKey="day"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
+                />
+                <YAxis hide domain={[0, 100]} />
+                <Area
+                  type="monotone"
+                  dataKey="score"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth={2}
+                  fill="url(#scoreGrad)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
           </div>
         </div>
-        <div className="h-36">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={weekData}>
-              <defs>
-                <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="hsl(160, 84%, 39%)" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="hsl(160, 84%, 39%)" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <XAxis
-                dataKey="day"
-                axisLine={false}
-                tickLine={false}
-                tick={{ fill: "hsl(0, 0%, 55%)", fontSize: 10 }}
-              />
-              <YAxis hide domain={[50, 100]} />
-              <Area
-                type="monotone"
-                dataKey="score"
-                stroke="hsl(160, 84%, 39%)"
-                strokeWidth={2}
-                fill="url(#scoreGrad)"
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
+      )}
 
       {/* Quick Actions */}
       <div className="grid grid-cols-2 gap-3">
@@ -129,17 +183,15 @@ const Dashboard = () => {
           onClick={() => navigate("/nutrition")}
           className="glass-card p-4 text-left hover:border-primary/30 transition-colors"
         >
-          <span className="text-lg">🍽️</span>
-          <p className="text-sm font-medium mt-2">Recettes</p>
-          <p className="text-[10px] text-muted-foreground mt-0.5">Explorer la bibliothèque</p>
+          <p className="text-sm font-medium">Recettes</p>
+          <p className="text-[10px] text-muted-foreground mt-1">Explorer la bibliothèque</p>
         </button>
         <button
-          onClick={() => navigate("/progression")}
+          onClick={() => navigate("/calories")}
           className="glass-card p-4 text-left hover:border-primary/30 transition-colors"
         >
-          <span className="text-lg">📊</span>
-          <p className="text-sm font-medium mt-2">Progression</p>
-          <p className="text-[10px] text-muted-foreground mt-0.5">Voir ton historique</p>
+          <p className="text-sm font-medium">Nutrition</p>
+          <p className="text-[10px] text-muted-foreground mt-1">Calculer tes macros</p>
         </button>
       </div>
     </div>

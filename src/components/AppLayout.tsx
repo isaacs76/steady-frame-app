@@ -9,7 +9,6 @@ const navItems = [
   { path: "/check", icon: CheckSquare, label: "Check" },
   { path: "/nutrition", icon: Utensils, label: "Recettes" },
   { path: "/calories", icon: UtensilsCrossed, label: "Calories" },
-  { path: "/progression", icon: TrendingUp, label: "Progrès" },
   { path: "/profil", icon: User, label: "Profil" },
 ];
 
@@ -37,7 +36,6 @@ const AppLayout = () => {
     <div className="min-h-screen bg-background flex flex-col">
       <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border/50 px-5 py-3 flex items-center justify-between">
         <span className="text-base font-semibold tracking-tight gradient-text">KAIROS</span>
-        <span className="text-xs text-muted-foreground">v1.0</span>
       </header>
 
       <main className="flex-1 pb-20 px-4 sm:px-6 py-5 max-w-2xl mx-auto w-full">
