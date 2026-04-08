@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Clock, Flame, ChefHat, Search } from "lucide-react";
-import { categories, recipes, getRecipeImage } from "@/data/recipes";
+import { categories, recipes } from "@/data/recipes";
 
 const Nutrition = () => {
   const [activeCategory, setActiveCategory] = useState("breakfast");
@@ -21,7 +21,6 @@ const Nutrition = () => {
         </p>
       </div>
 
-      {/* Search */}
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <input
@@ -32,7 +31,6 @@ const Nutrition = () => {
         />
       </div>
 
-      {/* Category Tabs */}
       <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-hide">
         {categories.map((cat) => (
           <button
@@ -49,7 +47,6 @@ const Nutrition = () => {
         ))}
       </div>
 
-      {/* Recipes */}
       <div className="space-y-3">
         {filtered.length === 0 && (
           <p className="text-center text-sm text-muted-foreground py-6">Aucune recette trouvée</p>
@@ -61,9 +58,6 @@ const Nutrition = () => {
             className="w-full glass-card p-4 text-left hover:border-primary/30 transition-all"
           >
             <div className="flex items-start gap-3">
-              <div className="w-12 h-12 rounded-xl bg-secondary flex items-center justify-center text-2xl shrink-0">
-                {getRecipeImage(recipe.id)}
-              </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold">{recipe.name}</p>
                 <p className="text-[10px] text-primary mt-1">{recipe.benefit}</p>
