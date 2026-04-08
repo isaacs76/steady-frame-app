@@ -112,6 +112,9 @@ const Dashboard = () => {
         </div>
       </div>
 
+      {/* Discipline Contract */}
+      <DisciplineContract />
+
       {/* Metrics */}
       <div className="grid grid-cols-3 gap-3">
         <div className="glass-card p-3.5 space-y-2">
