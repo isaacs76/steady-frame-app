@@ -7,6 +7,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import DailyPlan from "@/components/DailyPlan";
+import DisciplineContract from "@/components/DisciplineContract";
 
 const Dashboard = () => {
   const navigate = useNavigate();
