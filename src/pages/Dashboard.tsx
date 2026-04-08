@@ -47,9 +47,10 @@ const Dashboard = () => {
           else break;
         }
 
+        const sleepLabels: Record<number, string> = { 1: "Très mauvais", 2: "Mauvais", 3: "Moyen", 4: "Bien", 5: "Très bien" };
         setStats({
           energy: latest.energy ? `${latest.energy}/5` : "–",
-          sleep: latest.sleep_hours ? `${latest.sleep_hours}h` : "–",
+          sleep: latest.sleep_hours ? sleepLabels[latest.sleep_hours] || `${latest.sleep_hours}` : "–",
           streak,
           todayDone: sorted[0]?.check_date === today,
         });
