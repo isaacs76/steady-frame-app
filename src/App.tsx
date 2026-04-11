@@ -15,6 +15,7 @@ import Calories from "./pages/Calories";
 import Auth from "./pages/Auth";
 import ResetPassword from "./pages/ResetPassword";
 import CoachAdmin from "./pages/CoachAdmin";
+import Onboarding from "./pages/Onboarding";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 const queryClient = new QueryClient();
