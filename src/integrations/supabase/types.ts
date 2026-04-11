@@ -183,6 +183,7 @@ export type Database = {
           height_cm: number | null
           id: string
           last_name: string | null
+          onboarding_completed: boolean
           sex: string | null
           updated_at: string
           weight_kg: number | null
@@ -196,6 +197,7 @@ export type Database = {
           height_cm?: number | null
           id: string
           last_name?: string | null
+          onboarding_completed?: boolean
           sex?: string | null
           updated_at?: string
           weight_kg?: number | null
@@ -209,6 +211,7 @@ export type Database = {
           height_cm?: number | null
           id?: string
           last_name?: string | null
+          onboarding_completed?: boolean
           sex?: string | null
           updated_at?: string
           weight_kg?: number | null
