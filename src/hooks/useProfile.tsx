@@ -12,6 +12,7 @@ interface Profile {
   height_cm: number | null;
   weight_kg: number | null;
   activity_level: string | null;
+  onboarding_completed: boolean;
 }
 
 export function useProfile() {
@@ -29,7 +30,7 @@ export function useProfile() {
     const fetchProfile = async () => {
       const { data } = await supabase
         .from("profiles")
-        .select("id, first_name, last_name, goal, age, sex, height_cm, weight_kg, activity_level")
+        .select("id, first_name, last_name, goal, age, sex, height_cm, weight_kg, activity_level, onboarding_completed")
         .eq("id", user.id)
         .single();
       setProfile(data);
