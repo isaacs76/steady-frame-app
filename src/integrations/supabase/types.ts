@@ -178,6 +178,9 @@ export type Database = {
           activity_level: string | null
           age: number | null
           created_at: string
+          cycle_last_period_date: string | null
+          cycle_length: number | null
+          cycle_module_enabled: boolean | null
           first_name: string
           goal: string | null
           height_cm: number | null
@@ -192,6 +195,9 @@ export type Database = {
           activity_level?: string | null
           age?: number | null
           created_at?: string
+          cycle_last_period_date?: string | null
+          cycle_length?: number | null
+          cycle_module_enabled?: boolean | null
           first_name?: string
           goal?: string | null
           height_cm?: number | null
@@ -206,6 +212,9 @@ export type Database = {
           activity_level?: string | null
           age?: number | null
           created_at?: string
+          cycle_last_period_date?: string | null
+          cycle_length?: number | null
+          cycle_module_enabled?: boolean | null
           first_name?: string
           goal?: string | null
           height_cm?: number | null
@@ -248,6 +257,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_profile_owner: { Args: { profile_id: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "coach" | "user"
