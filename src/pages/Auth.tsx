@@ -8,6 +8,38 @@ import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 
 type Mode = "login" | "signup" | "forgot";
 
+const isNetworkError = (err: unknown) => {
+  const msg = (err as any)?.message?.toLowerCase?.() ?? "";
+  return (
+    msg.includes("load failed") ||
+    msg.includes("failed to fetch") ||
+    msg.includes("networkerror") ||
+    msg.includes("network request failed")
+  );
+};
+
+const friendlyError = (err: unknown) => {
+  if (isNetworkError(err)) {
+    return "Connexion au serveur impossible. Vérifie ta connexion ou réessaie dans quelques secondes.";
+  }
+  return (err as any)?.message ?? "Une erreur est survenue. Réessaie.";
+};
+
+// Retry a network call with exponential backoff for transient fetch failures
+async function withRetry<T>(fn: () => Promise<T>, retries = 2): Promise<T> {
+  let lastErr: unknown;
+  for (let i = 0; i <= retries; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastErr = err;
+      if (!isNetworkError(err) || i === retries) throw err;
+      await new Promise((r) => setTimeout(r, 400 * (i + 1)));
+    }
+  }
+  throw lastErr;
+}
+
 const Auth = () => {
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>("login");
@@ -20,12 +52,19 @@ const Auth = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-    if (error) {
-      toast.error(error.message);
-    } else {
-      navigate("/dashboard");
+    try {
+      const { error } = await withRetry(() =>
+        supabase.auth.signInWithPassword({ email, password })
+      );
+      if (error) {
+        toast.error(error.message);
+      } else {
+        navigate("/dashboard");
+      }
+    } catch (err) {
+      toast.error(friendlyError(err));
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -36,35 +75,49 @@ const Auth = () => {
       return;
     }
     setLoading(true);
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { first_name: firstName.trim() },
-        emailRedirectTo: window.location.origin,
-      },
-    });
-    setLoading(false);
-    if (error) {
-      toast.error(error.message);
-    } else {
-      toast.success("Vérifie ton email pour confirmer ton inscription");
-      setMode("login");
+    try {
+      const { error } = await withRetry(() =>
+        supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { first_name: firstName.trim() },
+            emailRedirectTo: window.location.origin,
+          },
+        })
+      );
+      if (error) {
+        toast.error(error.message);
+      } else {
+        toast.success("Vérifie ton email pour confirmer ton inscription");
+        setMode("login");
+      }
+    } catch (err) {
+      toast.error(friendlyError(err));
+    } finally {
+      setLoading(false);
     }
   };
 
   const handleForgot = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    setLoading(false);
-    if (error) {
-      toast.error(error.message);
-    } else {
-      toast.success("Email de réinitialisation envoyé");
-      setMode("login");
+    try {
+      const { error } = await withRetry(() =>
+        supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/reset-password`,
+        })
+      );
+      if (error) {
+        toast.error(error.message);
+      } else {
+        toast.success("Email de réinitialisation envoyé");
+        setMode("login");
+      }
+    } catch (err) {
+      toast.error(friendlyError(err));
+    } finally {
+      setLoading(false);
     }
   };
 
