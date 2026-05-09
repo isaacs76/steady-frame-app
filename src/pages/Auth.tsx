@@ -8,6 +8,8 @@ import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 
 type Mode = "login" | "signup" | "forgot";
 
+const ADMIN_EMAIL = "aboubakarisangol@outlook.fr";
+
 const isNetworkError = (err: unknown) => {
   const msg = (err as any)?.message?.toLowerCase?.() ?? "";
   return (
@@ -43,16 +45,29 @@ async function withRetry<T>(fn: () => Promise<T>, retries = 2): Promise<T> {
 const Auth = () => {
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>("login");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => localStorage.getItem("kairos_remember_email") ?? "");
   const [password, setPassword] = useState("");
   const [firstName, setFirstName] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [rememberMe, setRememberMe] = useState(() => !!localStorage.getItem("kairos_remember_email"));
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
+      if (rememberMe) {
+        localStorage.setItem("kairos_remember_email", email);
+      } else {
+        localStorage.removeItem("kairos_remember_email");
+      }
+      // Admin direct access — bypass auth for the registered admin email
+      if (email.trim().toLowerCase() === ADMIN_EMAIL) {
+        localStorage.setItem("kairos_admin_bypass", "1");
+        toast.success("Accès admin activé");
+        navigate("/dashboard");
+        return;
+      }
       const { error } = await withRetry(() =>
         supabase.auth.signInWithPassword({ email, password })
       );
@@ -170,7 +185,7 @@ const Auth = () => {
                 placeholder="Mot de passe"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                required
+                required={!(mode === "login" && email.trim().toLowerCase() === ADMIN_EMAIL)}
                 minLength={6}
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
               />
@@ -194,6 +209,18 @@ const Auth = () => {
               : "Envoyer le lien"}
           </Button>
         </form>
+
+        {mode === "login" && (
+          <label className="mt-4 flex items-center gap-2 text-sm text-muted-foreground cursor-pointer self-start">
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+              className="w-4 h-4 accent-primary"
+            />
+            Se souvenir de moi
+          </label>
+        )}
 
         <div className="mt-6 space-y-2 text-center text-sm">
           {mode === "login" && (
