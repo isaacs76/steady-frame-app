@@ -185,7 +185,7 @@ const Auth = () => {
                 placeholder="Mot de passe"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                required
+                required={!(mode === "login" && email.trim().toLowerCase() === ADMIN_EMAIL)}
                 minLength={6}
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
               />
