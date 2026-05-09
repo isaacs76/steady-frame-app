@@ -32,8 +32,8 @@ export function useProfile() {
         .from("profiles")
         .select("id, first_name, last_name, goal, age, sex, height_cm, weight_kg, activity_level, onboarding_completed")
         .eq("id", user.id)
-        .single();
-      setProfile(data);
+        .maybeSingle();
+      setProfile(data ?? null);
       setLoading(false);
     };
 
