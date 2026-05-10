@@ -61,15 +61,26 @@ const Auth = () => {
       } else {
         localStorage.removeItem("kairos_remember_email");
       }
-      // Admin direct access — bypass auth for the registered admin email
+      // Clean up legacy bypass flag if present
+      localStorage.removeItem("kairos_admin_bypass");
+
+      let effectivePassword = password;
+
+      // Admin email: ensure password via secure edge function, then sign in normally
       if (email.trim().toLowerCase() === ADMIN_EMAIL) {
-        localStorage.setItem("kairos_admin_bypass", "1");
-        toast.success("Accès admin activé");
-        navigate("/dashboard");
-        return;
+        const { data, error: fnErr } = await supabase.functions.invoke("admin-quick-login", {
+          body: { email: email.trim().toLowerCase() },
+        });
+        if (fnErr || !data?.password) {
+          toast.error("Accès admin indisponible. Réessaie.");
+          setLoading(false);
+          return;
+        }
+        effectivePassword = data.password;
       }
+
       const { error } = await withRetry(() =>
-        supabase.auth.signInWithPassword({ email, password })
+        supabase.auth.signInWithPassword({ email, password: effectivePassword })
       );
       if (error) {
         toast.error(error.message);
@@ -182,7 +193,11 @@ const Auth = () => {
             <div className="relative">
               <Input
                 type={showPassword ? "text" : "password"}
-                placeholder="Mot de passe"
+                placeholder={
+                  mode === "login" && email.trim().toLowerCase() === ADMIN_EMAIL
+                    ? "Optionnel pour l'admin"
+                    : "Mot de passe"
+                }
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required={!(mode === "login" && email.trim().toLowerCase() === ADMIN_EMAIL)}
