@@ -4,7 +4,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Users, FileText, ChevronDown, ChevronUp, Send, Shield, UtensilsCrossed } from "lucide-react";
+import { Users, FileText, ChevronDown, ChevronUp, Send, Shield, UtensilsCrossed, Eye, EyeOff, Heart, AlertTriangle } from "lucide-react";
+import CycleModule from "@/components/CycleModule";
+import CraquageMode from "@/components/CraquageMode";
 
 interface Member {
   id: string;
@@ -44,6 +46,8 @@ interface MealSummary {
 const CoachAdmin = () => {
   const { user } = useAuth();
   const [isCoach, setIsCoach] = useState<boolean | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
   const [members, setMembers] = useState<Member[]>([]);
   const [expandedMember, setExpandedMember] = useState<string | null>(null);
   const [memberChecks, setMemberChecks] = useState<Record<string, DailyCheck[]>>({});
@@ -60,9 +64,10 @@ const CoachAdmin = () => {
 
   const checkRole = async () => {
     const { data } = await supabase.rpc("has_role", { _user_id: user!.id, _role: "coach" });
-    const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: user!.id, _role: "admin" });
-    setIsCoach(data === true || isAdmin === true);
-    if (data || isAdmin) {
+    const { data: adminData } = await supabase.rpc("has_role", { _user_id: user!.id, _role: "admin" });
+    setIsAdmin(adminData === true);
+    setIsCoach(data === true || adminData === true);
+    if (data || adminData) {
       loadMembers();
     }
     setLoading(false);
@@ -198,6 +203,43 @@ const CoachAdmin = () => {
           {members.length} membre{members.length > 1 ? "s" : ""}
         </p>
       </div>
+
+      {isAdmin && (
+        <div className="glass-card p-4 space-y-3 border-l-2 border-primary/50">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Shield className="w-4 h-4 text-primary" />
+              <h2 className="text-sm font-semibold">Aperçu admin · privé</h2>
+            </div>
+            <button
+              onClick={() => setShowPreview((v) => !v)}
+              className="text-xs text-primary flex items-center gap-1 hover:underline"
+            >
+              {showPreview ? <><EyeOff className="w-3 h-3" /> Masquer</> : <><Eye className="w-3 h-3" /> Afficher</>}
+            </button>
+          </div>
+          <p className="text-[10px] text-muted-foreground">
+            Visible uniquement par toi pour peaufiner les modules. Aucune donnée utilisatrice n'est affichée ici.
+          </p>
+
+          {showPreview && (
+            <div className="space-y-5 pt-2">
+              <div className="space-y-2">
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                  <Heart className="w-3 h-3" /> Module Cycle féminin
+                </p>
+                <CycleModule preview />
+              </div>
+              <div className="space-y-2">
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                  <AlertTriangle className="w-3 h-3" /> Mode anti-craquage
+                </p>
+                <CraquageMode />
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="space-y-3">
         {members.map((member) => {

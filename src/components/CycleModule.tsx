@@ -78,15 +78,72 @@ function getPhase(lastPeriod: string, cycleLength: number): { phase: Phase; day:
   return { phase: PHASES[key], day };
 }
 
-const CycleModule = () => {
+const CycleModule = ({ preview = false }: { preview?: boolean } = {}) => {
   const { user } = useAuth();
   const { profile } = useProfile();
   const [editing, setEditing] = useState(false);
   const [periodDate, setPeriodDate] = useState(profile?.cycle_last_period_date ?? "");
   const [length, setLength] = useState(String(profile?.cycle_length ?? 28));
+  const [previewDay, setPreviewDay] = useState(3);
   const [saving, setSaving] = useState(false);
 
-  if (!profile || profile.sex !== "Femme" || !profile.cycle_module_enabled) return null;
+  if (!preview && (!profile || profile.sex !== "Femme" || !profile.cycle_module_enabled)) return null;
+
+  // Admin preview mode: simulate any phase day for fine-tuning
+  if (preview) {
+    const cycleLength = 28;
+    const today = new Date();
+    const fakeLast = new Date(today);
+    fakeLast.setDate(today.getDate() - (previewDay - 1));
+    const { phase, day } = getPhase(fakeLast.toISOString().split("T")[0], cycleLength);
+    const Icon = phase.icon;
+    const items = [
+      { label: "Nutrition", text: phase.nutrition },
+      { label: "Récupération", text: phase.recovery },
+      { label: "Entraînement", text: phase.training },
+      { label: "Envies", text: phase.cravings },
+    ];
+    return (
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold">Cycle féminin · Aperçu</h2>
+          <div className="flex items-center gap-2">
+            <label className="text-[10px] text-muted-foreground">Jour</label>
+            <Input
+              type="number"
+              min={1}
+              max={cycleLength}
+              value={previewDay}
+              onChange={(e) => setPreviewDay(Math.max(1, Math.min(cycleLength, parseInt(e.target.value) || 1)))}
+              className="h-8 w-16 text-xs bg-card border-border/50"
+            />
+          </div>
+        </div>
+        <div className="glass-card p-4 border-l-2 border-primary/40 space-y-2">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+              <Icon className="w-4 h-4 text-primary" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold">{phase.name}</p>
+              <p className="text-[10px] text-muted-foreground">Jour {day} du cycle (simulé)</p>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground italic leading-relaxed">{phase.intro}</p>
+        </div>
+        <div className="space-y-2">
+          {items.map((it) => (
+            <div key={it.label} className="glass-card p-3 border-l-2 border-primary/20">
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">
+                {it.label}
+              </p>
+              <p className="text-xs mt-1 leading-relaxed">{it.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   const save = async () => {
     if (!user || !periodDate) return;

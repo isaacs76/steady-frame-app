@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import DailyPlan from "@/components/DailyPlan";
 import DisciplineContract from "@/components/DisciplineContract";
 import CycleModule from "@/components/CycleModule";
+import CraquageMode from "@/components/CraquageMode";
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -146,6 +147,9 @@ const Dashboard = () => {
 
       {/* Cycle Module (femmes uniquement) */}
       <CycleModule />
+
+      {/* Mode anti-craquage */}
+      <CraquageMode />
 
       {/* Chart */}
       {weekData.length > 0 && (
