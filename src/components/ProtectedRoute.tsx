@@ -7,12 +7,6 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { profile, loading: profileLoading } = useProfile();
   const location = useLocation();
 
-  const adminBypass = typeof window !== "undefined" && localStorage.getItem("kairos_admin_bypass") === "1";
-
-  if (adminBypass) {
-    return <>{children}</>;
-  }
-
   if (authLoading || profileLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
