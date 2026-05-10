@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import DailyPlan from "@/components/DailyPlan";
 import DisciplineContract from "@/components/DisciplineContract";
+import CycleModule from "@/components/CycleModule";
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -142,6 +143,9 @@ const Dashboard = () => {
 
       {/* Daily Plan */}
       <DailyPlan />
+
+      {/* Cycle Module (femmes uniquement) */}
+      <CycleModule />
 
       {/* Chart */}
       {weekData.length > 0 && (
