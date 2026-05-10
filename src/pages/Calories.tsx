@@ -82,7 +82,7 @@ const Calories = () => {
     try {
       const { data: meal, error: mealError } = await supabase
         .from("meals")
-        .insert({ user_id: user.id, name: mealName })
+        .insert({ user_id: user.id, name: mealName, meal_date: new Date().toISOString().split("T")[0] })
         .select("id")
         .single();
       if (mealError) throw mealError;
@@ -211,14 +211,17 @@ const Calories = () => {
               min="1"
             />
             <button
-              onClick={() => addToMeal(selectedFood, Number(customGrams) || 100)}
+              onClick={() => {
+                const g = Number(customGrams);
+                addToMeal(selectedFood, Number.isFinite(g) && g > 0 ? g : 100);
+              }}
               className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-all"
             >
               <Plus className="w-4 h-4" />
             </button>
           </div>
 
-          {customGrams && Number(customGrams) > 0 && (
+          {Number.isFinite(Number(customGrams)) && Number(customGrams) > 0 && (
             <div className="bg-secondary/30 rounded-lg p-2 text-center">
               <p className="text-xs text-muted-foreground">
                 {customGrams}g = <span className="font-semibold text-foreground">

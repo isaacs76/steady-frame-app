@@ -13,6 +13,9 @@ interface Profile {
   weight_kg: number | null;
   activity_level: string | null;
   onboarding_completed: boolean;
+  cycle_module_enabled: boolean | null;
+  cycle_last_period_date: string | null;
+  cycle_length: number | null;
 }
 
 export function useProfile() {
@@ -30,7 +33,7 @@ export function useProfile() {
     const fetchProfile = async () => {
       const { data } = await supabase
         .from("profiles")
-        .select("id, first_name, last_name, goal, age, sex, height_cm, weight_kg, activity_level, onboarding_completed")
+        .select("id, first_name, last_name, goal, age, sex, height_cm, weight_kg, activity_level, onboarding_completed, cycle_module_enabled, cycle_last_period_date, cycle_length")
         .eq("id", user.id)
         .maybeSingle();
       setProfile(data ?? null);

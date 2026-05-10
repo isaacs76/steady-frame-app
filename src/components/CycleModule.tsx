@@ -1,0 +1,199 @@
+import { useState } from "react";
+import { useProfile } from "@/hooks/useProfile";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { Heart, Flower2, Sparkles, Moon, Calendar } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+
+type Phase = {
+  key: string;
+  name: string;
+  icon: typeof Heart;
+  intro: string;
+  nutrition: string;
+  recovery: string;
+  training: string;
+  cravings: string;
+};
+
+const PHASES: Record<string, Phase> = {
+  menstrual: {
+    key: "menstrual",
+    name: "Phase menstruelle",
+    icon: Moon,
+    intro: "Ton corps demande de la douceur. Écoute-le.",
+    nutrition: "Privilégie le fer (lentilles, épinards, viande rouge) et les oméga-3. Hydrate-toi bien.",
+    recovery: "Sommeil prioritaire. Étirements doux, bain chaud, respiration.",
+    training: "Marche, yoga, mobilité. Pas la peine de forcer.",
+    cravings: "Le chocolat noir 70%+ est ton allié. Une carré, pas la tablette.",
+  },
+  follicular: {
+    key: "follicular",
+    name: "Phase folliculaire",
+    icon: Sparkles,
+    intro: "Ton énergie remonte. C'est le moment de pousser.",
+    nutrition: "Protéines + glucides complexes. Ton métabolisme est efficace.",
+    recovery: "Sommeil normal, récupération rapide. Profite-en.",
+    training: "Force, intensité, nouveaux défis. Ton corps suit.",
+    cravings: "Faibles. Reste sur tes habitudes saines, c'est facile en ce moment.",
+  },
+  ovulation: {
+    key: "ovulation",
+    name: "Phase d'ovulation",
+    icon: Flower2,
+    intro: "Pic d'énergie et de confiance. Ton corps brille.",
+    nutrition: "Légumes croquants, anti-oxydants, fibres. Mange clair et coloré.",
+    recovery: "Excellente récupération. Hydratation +10%.",
+    training: "Performance maximale. C'est le moment des PR.",
+    cravings: "Quasi nulles. Tu es alignée, profite-en.",
+  },
+  luteal: {
+    key: "luteal",
+    name: "Phase lutéale",
+    icon: Heart,
+    intro: "L'énergie baisse doucement. C'est normal, pas une faiblesse.",
+    nutrition: "Magnésium (amandes, cacao), glucides lents, moins de sel. Évite le sucre raffiné.",
+    recovery: "Sommeil +30 min si possible. Sois patiente avec toi.",
+    training: "Modéré. Cardio léger, force technique. Pas de surcharge.",
+    cravings: "Fortes pour le sucré. Anticipe : fruits, yaourt grec, chocolat noir. Pas de honte.",
+  },
+};
+
+function getPhase(lastPeriod: string, cycleLength: number): { phase: Phase; day: number } {
+  const last = new Date(lastPeriod);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  last.setHours(0, 0, 0, 0);
+  const diff = Math.floor((today.getTime() - last.getTime()) / 86400000);
+  const day = ((diff % cycleLength) + cycleLength) % cycleLength + 1;
+
+  let key: string;
+  if (day <= 5) key = "menstrual";
+  else if (day <= 13) key = "follicular";
+  else if (day <= 16) key = "ovulation";
+  else key = "luteal";
+
+  return { phase: PHASES[key], day };
+}
+
+const CycleModule = () => {
+  const { user } = useAuth();
+  const { profile } = useProfile();
+  const [editing, setEditing] = useState(false);
+  const [periodDate, setPeriodDate] = useState(profile?.cycle_last_period_date ?? "");
+  const [length, setLength] = useState(String(profile?.cycle_length ?? 28));
+  const [saving, setSaving] = useState(false);
+
+  if (!profile || profile.sex !== "Femme" || !profile.cycle_module_enabled) return null;
+
+  const save = async () => {
+    if (!user || !periodDate) return;
+    setSaving(true);
+    const { error } = await supabase
+      .from("profiles")
+      .update({
+        cycle_last_period_date: periodDate,
+        cycle_length: parseInt(length) || 28,
+      })
+      .eq("id", user.id);
+    setSaving(false);
+    if (error) {
+      toast.error("Erreur");
+      return;
+    }
+    toast.success("Cycle mis à jour");
+    setEditing(false);
+    window.location.reload();
+  };
+
+  if (!profile.cycle_last_period_date || editing) {
+    return (
+      <div className="glass-card p-4 space-y-3 border-l-2 border-primary/40">
+        <div className="flex items-center gap-2">
+          <Heart className="w-4 h-4 text-primary" />
+          <h2 className="text-sm font-semibold">Cycle féminin</h2>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Renseigne ton cycle pour des recommandations adaptées. Tes données restent privées.
+        </p>
+        <div className="space-y-2">
+          <div>
+            <label className="text-[10px] text-muted-foreground">Premier jour des dernières règles</label>
+            <Input
+              type="date"
+              value={periodDate}
+              onChange={(e) => setPeriodDate(e.target.value)}
+              className="h-10 text-sm bg-card border-border/50"
+            />
+          </div>
+          <div>
+            <label className="text-[10px] text-muted-foreground">Durée moyenne du cycle (jours)</label>
+            <Input
+              type="number"
+              value={length}
+              onChange={(e) => setLength(e.target.value)}
+              className="h-10 text-sm bg-card border-border/50"
+              min={20}
+              max={40}
+            />
+          </div>
+          <Button onClick={save} disabled={!periodDate || saving} className="w-full h-10 text-sm">
+            {saving ? "Enregistrement..." : "Enregistrer"}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const { phase, day } = getPhase(profile.cycle_last_period_date, profile.cycle_length ?? 28);
+  const Icon = phase.icon;
+
+  const items = [
+    { label: "Nutrition", text: phase.nutrition },
+    { label: "Récupération", text: phase.recovery },
+    { label: "Entraînement", text: phase.training },
+    { label: "Envies", text: phase.cravings },
+  ];
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-semibold">Cycle féminin</h2>
+        <button
+          onClick={() => setEditing(true)}
+          className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-1"
+        >
+          <Calendar className="w-3 h-3" /> Modifier
+        </button>
+      </div>
+
+      <div className="glass-card p-4 border-l-2 border-primary/40 space-y-2">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+            <Icon className="w-4 h-4 text-primary" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold">{phase.name}</p>
+            <p className="text-[10px] text-muted-foreground">Jour {day} du cycle</p>
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground italic leading-relaxed">{phase.intro}</p>
+      </div>
+
+      <div className="space-y-2">
+        {items.map((it) => (
+          <div key={it.label} className="glass-card p-3 border-l-2 border-primary/20">
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">
+              {it.label}
+            </p>
+            <p className="text-xs mt-1 leading-relaxed">{it.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default CycleModule;

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { ArrowRight, Target, Dumbbell, Scale, Flame, ChevronRight } from "lucide-react";
 
-const TOTAL_STEPS = 5;
+const TOTAL_STEPS = 6;
 
 const objectives = [
   { value: "Perte de poids", icon: Scale, desc: "Brûler du gras, affiner ta silhouette" },
@@ -25,6 +25,7 @@ const transitionMessages = [
   "",
   "On personnalise ton cadre...",
   "Encore quelques infos...",
+  "On affine ton profil...",
   "Dernière étape...",
   "Ton plan est prêt.",
 ];
@@ -37,6 +38,7 @@ const Onboarding = () => {
   const [form, setForm] = useState({
     first_name: "",
     last_name: "",
+    sex: "",
     goal: "",
     age: "",
     height_cm: "",
@@ -57,6 +59,7 @@ const Onboarding = () => {
     await supabase.from("profiles").update({
       first_name: form.first_name,
       last_name: form.last_name || null,
+      sex: form.sex || null,
       goal: form.goal || null,
       age: form.age ? parseInt(form.age) : null,
       height_cm: form.height_cm ? parseFloat(form.height_cm) : null,
@@ -70,10 +73,11 @@ const Onboarding = () => {
   const canContinue = () => {
     switch (step) {
       case 1: return form.first_name.trim().length > 0;
-      case 2: return form.goal !== "";
-      case 3: return form.age !== "" && form.height_cm !== "" && form.weight_kg !== "";
-      case 4: return form.activity_level !== "";
-      case 5: return true;
+      case 2: return form.sex !== "";
+      case 3: return form.goal !== "";
+      case 4: return form.age !== "" && form.height_cm !== "" && form.weight_kg !== "";
+      case 5: return form.activity_level !== "";
+      case 6: return true;
       default: return false;
     }
   };
@@ -121,8 +125,43 @@ const Onboarding = () => {
           </div>
         )}
 
-        {/* STEP 2 — Goal */}
+        {/* STEP 2 — Sex */}
         {step === 2 && (
+          <div className="space-y-6 animate-fade-in">
+            <div>
+              <h1 className="text-2xl font-bold">Tu es...</h1>
+              <p className="text-muted-foreground text-sm mt-1">Pour adapter tes recommandations.</p>
+            </div>
+            <div className="space-y-3">
+              {["Homme", "Femme"].map((s) => (
+                <button
+                  key={s}
+                  onClick={() => setForm({ ...form, sex: s })}
+                  className={`w-full flex items-center gap-4 p-4 rounded-xl border transition-all duration-200 text-left ${
+                    form.sex === s
+                      ? "border-primary bg-primary/10"
+                      : "border-border/50 bg-card hover:border-border"
+                  }`}
+                >
+                  <div className="flex-1">
+                    <p className="font-semibold text-sm">{s}</p>
+                    {s === "Femme" && (
+                      <p className="text-xs text-muted-foreground">Active le suivi du cycle féminin</p>
+                    )}
+                  </div>
+                  {form.sex === s && (
+                    <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                      <ChevronRight className="w-3 h-3 text-primary-foreground" />
+                    </div>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* STEP 3 — Goal */}
+        {step === 3 && (
           <div className="space-y-6 animate-fade-in">
             <div>
               <h1 className="text-2xl font-bold">Quel est ton objectif ?</h1>
@@ -159,8 +198,8 @@ const Onboarding = () => {
           </div>
         )}
 
-        {/* STEP 3 — Physical data */}
-        {step === 3 && (
+        {/* STEP 4 — Physical data */}
+        {step === 4 && (
           <div className="space-y-6 animate-fade-in">
             <div>
               <h1 className="text-2xl font-bold">Tes données physiques</h1>
@@ -201,8 +240,8 @@ const Onboarding = () => {
           </div>
         )}
 
-        {/* STEP 4 — Level */}
-        {step === 4 && (
+        {/* STEP 5 — Level */}
+        {step === 5 && (
           <div className="space-y-6 animate-fade-in">
             <div>
               <h1 className="text-2xl font-bold">Ton niveau</h1>
@@ -234,8 +273,8 @@ const Onboarding = () => {
           </div>
         )}
 
-        {/* STEP 5 — Welcome */}
-        {step === 5 && (
+        {/* STEP 6 — Welcome */}
+        {step === 6 && (
           <div className="space-y-8 text-center animate-fade-in">
             <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
               <Flame className="w-8 h-8 text-primary" />
