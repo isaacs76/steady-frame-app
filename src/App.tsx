@@ -16,6 +16,7 @@ import Auth from "./pages/Auth";
 import ResetPassword from "./pages/ResetPassword";
 import CoachAdmin from "./pages/CoachAdmin";
 import Onboarding from "./pages/Onboarding";
+import SessionStatus from "./pages/SessionStatus";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 const queryClient = new QueryClient();
@@ -38,6 +39,7 @@ const App = () => (
             <Route path="/calories" element={<Calories />} />
             <Route path="/progression" element={<Progression />} />
             <Route path="/profil" element={<Profile />} />
+            <Route path="/session" element={<SessionStatus />} />
             <Route path="/coach" element={<CoachAdmin />} />
           </Route>
           <Route path="*" element={<NotFound />} />
