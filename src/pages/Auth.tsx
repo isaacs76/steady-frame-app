@@ -56,31 +56,41 @@ const Auth = () => {
     e.preventDefault();
     setLoading(true);
     try {
+      const normalizedEmail = email.trim().toLowerCase();
       if (rememberMe) {
-        localStorage.setItem("kairos_remember_email", email);
+        localStorage.setItem("kairos_remember_email", normalizedEmail);
       } else {
         localStorage.removeItem("kairos_remember_email");
       }
       // Clean up legacy bypass flag if present
       localStorage.removeItem("kairos_admin_bypass");
 
-      let effectivePassword = password;
-
-      // Admin email: ensure password via secure edge function, then sign in normally
-      if (email.trim().toLowerCase() === ADMIN_EMAIL) {
-        const { data, error: fnErr } = await supabase.functions.invoke("admin-quick-login", {
-          body: { email: email.trim().toLowerCase() },
+      // Admin email: private access is prepared by the backend, then the session stays standard.
+      if (normalizedEmail === ADMIN_EMAIL) {
+        const { error: fnErr } = await supabase.functions.invoke("admin-quick-login", {
+          body: { email: normalizedEmail },
         });
-        if (fnErr || !data?.password) {
-          toast.error("Accès admin indisponible. Réessaie.");
+        if (fnErr) {
+          toast.error("Le backend est en pause ou indisponible. Réactive Lovable Cloud puis réessaie.");
           setLoading(false);
           return;
         }
-        effectivePassword = data.password;
+      }
+
+      if (!password && normalizedEmail === ADMIN_EMAIL) {
+        const { error } = await withRetry(() =>
+          supabase.auth.signInWithOtp({
+            email: normalizedEmail,
+            options: { emailRedirectTo: `${window.location.origin}/dashboard` },
+          })
+        );
+        if (error) toast.error(error.message);
+        else toast.success("Lien de connexion envoyé par email");
+        return;
       }
 
       const { error } = await withRetry(() =>
-        supabase.auth.signInWithPassword({ email, password: effectivePassword })
+        supabase.auth.signInWithPassword({ email: normalizedEmail, password })
       );
       if (error) {
         toast.error(error.message);
