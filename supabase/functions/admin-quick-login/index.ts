@@ -1,15 +1,10 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { createClient } from "npm:@supabase/supabase-js@2.45.0";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
 const ADMIN_EMAIL = "aboubakarisangol@outlook.fr";
-const ADMIN_PASSWORD = "Kairos-Admin-2026!"; // fixed credential reserved for admin email
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
     const { email } = await req.json();
@@ -25,27 +20,47 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    // Find existing admin user
+    // Ensure the reserved admin account exists without exposing credentials to the browser.
     const { data: list, error: listErr } = await admin.auth.admin.listUsers();
     if (listErr) throw listErr;
-    const user = list.users.find((u) => u.email?.toLowerCase() === ADMIN_EMAIL);
+    let user = list.users.find((u) => u.email?.toLowerCase() === ADMIN_EMAIL);
 
     if (user) {
       await admin.auth.admin.updateUserById(user.id, {
-        password: ADMIN_PASSWORD,
         email_confirm: true,
       });
     } else {
-      const { error: createErr } = await admin.auth.admin.createUser({
+      const temporaryPassword = `${crypto.randomUUID()}-${crypto.randomUUID()}A1!`;
+      const { data: created, error: createErr } = await admin.auth.admin.createUser({
         email: ADMIN_EMAIL,
-        password: ADMIN_PASSWORD,
+        password: temporaryPassword,
         email_confirm: true,
-        user_metadata: { first_name: "Aly" },
+        user_metadata: { first_name: "Aboubakari" },
       });
       if (createErr) throw createErr;
+      user = created.user ?? undefined;
     }
 
-    return new Response(JSON.stringify({ password: ADMIN_PASSWORD }), {
+    if (!user?.id) throw new Error("Admin user unavailable");
+
+    const { error: profileErr } = await admin.from("profiles").upsert({
+      id: user.id,
+      first_name: "Aboubakari",
+      onboarding_completed: true,
+      updated_at: new Date().toISOString(),
+    });
+    if (profileErr) throw profileErr;
+
+    const { error: rolesErr } = await admin.from("user_roles").upsert(
+      [
+        { user_id: user.id, role: "admin" },
+        { user_id: user.id, role: "coach" },
+      ],
+      { onConflict: "user_id,role" }
+    );
+    if (rolesErr) throw rolesErr;
+
+    return new Response(JSON.stringify({ ok: true }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
