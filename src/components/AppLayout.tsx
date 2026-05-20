@@ -1,5 +1,5 @@
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Utensils, CheckSquare, TrendingUp, User, UtensilsCrossed, Shield } from "lucide-react";
+import { LayoutDashboard, Utensils, CheckSquare, TrendingUp, User, UtensilsCrossed, Shield, KeyRound } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,6 +10,7 @@ const navItems = [
   { path: "/nutrition", icon: Utensils, label: "Recettes" },
   { path: "/calories", icon: UtensilsCrossed, label: "Calories" },
   { path: "/profil", icon: User, label: "Profil" },
+  { path: "/session", icon: KeyRound, label: "Session" },
 ];
 
 const AppLayout = () => {
