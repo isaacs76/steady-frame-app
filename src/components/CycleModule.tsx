@@ -87,7 +87,7 @@ const CycleModule = ({ preview = false }: { preview?: boolean } = {}) => {
   const [previewDay, setPreviewDay] = useState(3);
   const [saving, setSaving] = useState(false);
 
-  if (!preview && (!profile || profile.sex !== "Femme" || !profile.cycle_module_enabled)) return null;
+  if (!preview && (!profile || profile.sex !== "Femme")) return null;
 
   // Admin preview mode: simulate any phase day for fine-tuning
   if (preview) {
