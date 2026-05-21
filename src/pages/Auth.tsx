@@ -67,25 +67,23 @@ const Auth = () => {
 
       // Admin email: private access is prepared by the backend, then the session stays standard.
       if (normalizedEmail === ADMIN_EMAIL) {
-        const { error: fnErr } = await supabase.functions.invoke("admin-quick-login", {
+        const { data: fnData, error: fnErr } = await supabase.functions.invoke("admin-quick-login", {
           body: { email: normalizedEmail },
         });
-        if (fnErr) {
-          toast.error("Le backend est en pause ou indisponible. Réactive Lovable Cloud puis réessaie.");
+        if (fnErr || !fnData?.password) {
+          toast.error("Le backend est indisponible. Réactive Lovable Cloud puis réessaie.");
           setLoading(false);
           return;
         }
-      }
-
-      if (!password && normalizedEmail === ADMIN_EMAIL) {
         const { error } = await withRetry(() =>
-          supabase.auth.signInWithOtp({
-            email: normalizedEmail,
-            options: { emailRedirectTo: `${window.location.origin}/dashboard` },
-          })
+          supabase.auth.signInWithPassword({ email: normalizedEmail, password: fnData.password })
         );
-        if (error) toast.error(error.message);
-        else toast.success("Lien de connexion envoyé par email");
+        if (error) {
+          toast.error(error.message);
+        } else {
+          toast.success("Connexion administrateur réussie");
+          navigate("/dashboard");
+        }
         return;
       }
 
