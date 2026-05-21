@@ -215,7 +215,17 @@ const CoachAdmin = () => {
               onClick={() => setShowPreview((v) => !v)}
               className="text-xs text-primary flex items-center gap-1 hover:underline"
             >
-              {showPreview ? <><EyeOff className="w-3 h-3" /> Masquer</> : <><Eye className="w-3 h-3" /> Afficher</>}
+              {showPreview ? (
+                <span className="flex items-center gap-1">
+                  <EyeOff className="w-3 h-3" />
+                  Masquer
+                </span>
+              ) : (
+                <span className="flex items-center gap-1">
+                  <Eye className="w-3 h-3" />
+                  Afficher
+                </span>
+              )}
             </button>
           </div>
           <p className="text-[10px] text-muted-foreground">
