@@ -50,10 +50,9 @@ const Dashboard = () => {
           else break;
         }
 
-        const sleepLabels: Record<number, string> = { 1: "Très mauvais", 2: "Mauvais", 3: "Moyen", 4: "Bien", 5: "Très bien" };
         setStats({
           energy: latest.energy ? `${latest.energy}/5` : "–",
-          sleep: latest.sleep_hours ? sleepLabels[latest.sleep_hours] || `${latest.sleep_hours}` : "–",
+          sleep: latest.sleep_hours ? `${Math.round(Number(latest.sleep_hours))}/5` : "–",
           streak,
           todayDone: sorted[0]?.check_date === today,
         });
@@ -137,7 +136,7 @@ const Dashboard = () => {
           <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
             <Target className="w-3.5 h-3.5 text-primary" />
           </div>
-          <p className="text-lg font-bold">{stats.streak}j</p>
+          <p className="text-lg font-bold">{stats.streak}<span className="text-xs text-muted-foreground font-medium ml-0.5">/7j</span></p>
           <span className="text-[10px] text-muted-foreground">Série</span>
         </div>
       </div>

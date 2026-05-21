@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -14,13 +15,7 @@ const questions = [
   { id: "nutrition", label: "Alimentation hier" },
 ];
 
-const levels = [
-  { value: 1, label: "Très bas", short: "1" },
-  { value: 2, label: "Bas", short: "2" },
-  { value: 3, label: "Moyen", short: "3" },
-  { value: 4, label: "Bon", short: "4" },
-  { value: 5, label: "Excellent", short: "5" },
-];
+const levelLabels = ["Très bas", "Bas", "Moyen", "Bon", "Excellent"];
 
 const getRecommendation = (score: number) => {
   if (score >= 25) return { text: "Aujourd'hui tu peux avancer à fond. Profite de cette énergie.", color: "text-primary" };
@@ -29,13 +24,13 @@ const getRecommendation = (score: number) => {
   return { text: "Journée de récupération. Priorité : repos, hydratation, calme.", color: "text-destructive" };
 };
 
-const getLevelLabel = (value: number) => {
-  return levels.find(l => l.value === value)?.label || "";
-};
+const getLevelLabel = (value: number) => levelLabels[value - 1] || "";
 
 const DailyCheck = () => {
   const { user } = useAuth();
-  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [answers, setAnswers] = useState<Record<string, number>>(
+    Object.fromEntries(questions.map((q) => [q.id, 3]))
+  );
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -137,41 +132,26 @@ const DailyCheck = () => {
 
       <div className="space-y-3">
         {questions.map((q) => {
-          const currentValue = answers[q.id] || 0;
+          const currentValue = answers[q.id] ?? 3;
           return (
             <div key={q.id} className="glass-card p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-medium">{q.label}</p>
-                {currentValue > 0 && (
-                  <span className="text-[10px] text-primary font-medium">
-                    {getLevelLabel(currentValue)}
-                  </span>
-                )}
+                <span className="text-[11px] text-primary font-semibold tabular-nums">
+                  {currentValue}/5 · {getLevelLabel(currentValue)}
+                </span>
               </div>
-              {/* Gauge bar */}
-              <div className="flex gap-1.5">
-                {levels.map((l) => (
-                  <button
-                    key={l.value}
-                    onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: l.value }))}
-                    className="flex-1 flex flex-col items-center gap-1.5 group"
-                  >
-                    <div
-                      className={`w-full h-3 rounded-full transition-all ${
-                        l.value <= currentValue
-                          ? "bg-primary"
-                          : "bg-secondary group-hover:bg-secondary/80"
-                      }`}
-                    />
-                    <span className={`text-[9px] transition-colors ${
-                      l.value <= currentValue
-                        ? "text-primary font-medium"
-                        : "text-muted-foreground"
-                    }`}>
-                      {l.label}
-                    </span>
-                  </button>
-                ))}
+              <Slider
+                value={[currentValue]}
+                min={1}
+                max={5}
+                step={1}
+                onValueChange={(v) => setAnswers((prev) => ({ ...prev, [q.id]: v[0] }))}
+                className="py-1"
+              />
+              <div className="flex justify-between text-[9px] text-muted-foreground px-0.5">
+                <span>Très bas</span>
+                <span>Excellent</span>
               </div>
             </div>
           );

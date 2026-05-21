@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 const navItems = [
-  { path: "/dashboard", icon: LayoutDashboard, label: "Board" },
+  { path: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { path: "/check", icon: CheckSquare, label: "Check" },
   { path: "/nutrition", icon: Utensils, label: "Recettes" },
   { path: "/calories", icon: UtensilsCrossed, label: "Calories" },
