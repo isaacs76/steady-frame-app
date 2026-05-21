@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.0";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
 const ADMIN_EMAIL = "aboubakarisangol@outlook.fr";
+const ADMIN_PASSWORD = "Kairos-Admin-2026!";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -28,12 +29,12 @@ Deno.serve(async (req) => {
     if (user) {
       await admin.auth.admin.updateUserById(user.id, {
         email_confirm: true,
+        password: ADMIN_PASSWORD,
       });
     } else {
-      const temporaryPassword = `${crypto.randomUUID()}-${crypto.randomUUID()}A1!`;
       const { data: created, error: createErr } = await admin.auth.admin.createUser({
         email: ADMIN_EMAIL,
-        password: temporaryPassword,
+        password: ADMIN_PASSWORD,
         email_confirm: true,
         user_metadata: { first_name: "Aboubakari" },
       });
@@ -60,7 +61,7 @@ Deno.serve(async (req) => {
     );
     if (rolesErr) throw rolesErr;
 
-    return new Response(JSON.stringify({ ok: true }), {
+    return new Response(JSON.stringify({ ok: true, password: ADMIN_PASSWORD }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
