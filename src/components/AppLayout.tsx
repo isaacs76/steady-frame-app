@@ -35,15 +35,24 @@ const AppLayout = () => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border/50 px-5 py-3 flex items-center justify-between">
+      <header
+        className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border/50 px-5 py-3 flex items-center justify-between"
+        style={{ paddingTop: 'calc(env(safe-area-inset-top) + 0.75rem)' }}
+      >
         <span className="text-base font-semibold tracking-tight gradient-text">KAIROS</span>
       </header>
 
-      <main className="flex-1 pb-20 px-4 sm:px-6 py-5 max-w-2xl mx-auto w-full">
+      <main
+        className="flex-1 px-4 sm:px-6 py-5 max-w-2xl mx-auto w-full"
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 5rem)' }}
+      >
         <Outlet />
       </main>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-xl border-t border-border/50">
+      <nav
+        className="fixed bottom-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-xl border-t border-border/50"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      >
         <div className="flex items-center justify-around max-w-lg mx-auto py-2">
           {allNavItems.map((item) => {
             const isActive = location.pathname === item.path;
