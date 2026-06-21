@@ -15,6 +15,7 @@ type CheckData = {
   sleep_hours?: number | null;
   nutrition_score?: number | null;
   training?: boolean | null;
+  extra?: { pain?: number; focus?: number; hunger?: number } | null;
 };
 
 const fuelByGoal: Record<string, string[]> = {
@@ -122,4 +123,85 @@ export const getDailyPlan = (profile?: ProfileData | null, lastCheck?: CheckData
     recover: pickDaily(recoverByEnergy[energyLevel]),
     reset: pickDaily(resetByMood[moodLevel]),
   };
+};
+
+// =====================================================================
+// Daily Actions (Dashboard dopamine loop)
+// =====================================================================
+
+export type DailyAction = {
+  id: string;
+  label: string;
+  detail?: string;
+  kind: "fuel" | "recover" | "reset";
+  premium?: boolean;
+};
+
+const baseActions = (goal: string): DailyAction[] => {
+  const fuelLabel =
+    goal === "Prise de masse"
+      ? "Repas costaud +30g protéines"
+      : goal === "Perte de poids"
+        ? "Assiette protéines + légumes"
+        : "Repas équilibré (P/G/L)";
+
+  return [
+    { id: "hydration", label: "Hydratation 2L d'eau", detail: "Bois régulièrement, pas d'un coup", kind: "fuel" },
+    { id: "fuel-meal", label: fuelLabel, detail: "Le carburant de ta journée", kind: "fuel" },
+    { id: "walk", label: "10 min de marche", detail: "Post-repas si possible", kind: "recover" },
+    { id: "mobility", label: "5 min mobilité", detail: "Hanches + épaules", kind: "recover" },
+    { id: "sleep-cutoff", label: "Écrans coupés 22h", detail: "Sommeil sacré", kind: "reset" },
+    { id: "magnesium", label: "Magnésium ce soir", detail: "300mg bisglycinate", kind: "reset", premium: true },
+  ];
+};
+
+export const getDailyActions = (
+  profile?: ProfileData | null,
+  lastCheck?: (CheckData & { completed_actions?: string[] }) | null
+): { actions: DailyAction[]; adjustment: string | null } => {
+  const goal = profile?.goal || "default";
+  const actions = baseActions(goal);
+
+  let adjustment: string | null = null;
+  const energy = lastCheck?.energy ?? null;
+  const sleep = lastCheck?.sleep_hours ?? null;
+  const pain = lastCheck?.extra?.pain ?? null;
+  const focus = lastCheck?.extra?.focus ?? null;
+
+  if ((energy !== null && energy <= 2) || (sleep !== null && sleep <= 2)) {
+    adjustment =
+      "Ajustement Terrain : ajoute 50g de glucides complexes à midi pour ton système nerveux et double ton magnésium ce soir.";
+    actions.unshift({
+      id: "adj-carbs",
+      label: "+50g glucides complexes à midi",
+      detail: "Riz, patate douce ou avoine",
+      kind: "fuel",
+    });
+    actions.unshift({
+      id: "adj-mag",
+      label: "Magnésium x2 ce soir",
+      detail: "Récup système nerveux",
+      kind: "reset",
+    });
+  }
+
+  if (pain !== null && pain >= 4) {
+    actions.unshift({
+      id: "adj-mobility",
+      label: "Session mobilité (zéro charge)",
+      detail: "Pas de force aujourd'hui",
+      kind: "recover",
+    });
+  }
+
+  if (focus !== null && focus <= 2) {
+    actions.unshift({
+      id: "adj-breath",
+      label: "Respiration 4-7-8 x 4 cycles",
+      detail: "Avant la première tâche",
+      kind: "reset",
+    });
+  }
+
+  return { actions, adjustment };
 };

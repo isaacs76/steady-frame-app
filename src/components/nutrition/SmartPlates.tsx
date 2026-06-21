@@ -38,7 +38,7 @@ const SmartPlates = () => {
   useEffect(() => {
     (async () => {
       const { data } = await supabase.from("meal_templates").select("*").order("kcal");
-      setTemplates((data as Template[]) || []);
+      setTemplates(((data as unknown) as Template[]) || []);
     })();
   }, []);
 
