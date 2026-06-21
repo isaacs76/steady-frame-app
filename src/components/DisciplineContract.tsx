@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { Flame, Shield, Calendar, ChevronDown, ChevronUp } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -132,9 +133,24 @@ const DisciplineContract = () => {
       <div className="flex items-center gap-5">
         {/* Streak */}
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-            <Flame className="w-6 h-6 text-primary" />
-          </div>
+          <motion.div
+            className={`w-12 h-12 rounded-xl flex items-center justify-center relative ${
+              streak > 0 ? "bg-primary/15" : "bg-muted"
+            }`}
+            animate={
+              streak > 0
+                ? { scale: [1, 1.06, 1], rotate: [-1, 2, -1] }
+                : { scale: 1 }
+            }
+            transition={{ duration: 1.6, repeat: streak > 0 ? Infinity : 0, ease: "easeInOut" }}
+          >
+            <Flame
+              className={`w-6 h-6 ${streak > 0 ? "text-primary flame-glow" : "text-muted-foreground"}`}
+            />
+            {streak > 0 && (
+              <span className="absolute inset-0 rounded-xl animate-pulse-glow pointer-events-none" />
+            )}
+          </motion.div>
           <div>
             <p className="text-2xl font-bold">{streak}<span className="text-sm font-normal text-muted-foreground ml-1">jours</span></p>
             <p className="text-[10px] text-muted-foreground">Série en cours</p>

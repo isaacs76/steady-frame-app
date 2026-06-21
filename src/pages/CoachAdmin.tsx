@@ -4,9 +4,10 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Users, FileText, ChevronDown, ChevronUp, Send, Shield, UtensilsCrossed, Eye, EyeOff, Heart, AlertTriangle } from "lucide-react";
+import { Users, FileText, ChevronDown, ChevronUp, Send, Shield, UtensilsCrossed, Eye, EyeOff, Heart, AlertTriangle, Mic } from "lucide-react";
 import CycleModule from "@/components/CycleModule";
 import CraquageMode from "@/components/CraquageMode";
+import VoiceRecorder from "@/components/coach/VoiceRecorder";
 
 interface Member {
   id: string;
@@ -390,6 +391,15 @@ const CoachAdmin = () => {
                         Ajouter une note
                       </Button>
                     )}
+                  </div>
+
+                  {/* Nudge (voice + quick text) */}
+                  <div>
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1">
+                      <Mic className="w-3 h-3" />
+                      Nudge de discipline
+                    </h3>
+                    <VoiceRecorder memberId={member.id} onSent={() => toggleMember(member.id)} />
                   </div>
                 </div>
               )}
