@@ -16,33 +16,47 @@ export type Database = {
     Tables: {
       coach_notes: {
         Row: {
+          audio_url: string | null
           coach_id: string
           content: string
           created_at: string
+          expires_at: string | null
           id: string
+          kind: string
           member_id: string
+          read_at: string | null
         }
         Insert: {
+          audio_url?: string | null
           coach_id: string
           content: string
           created_at?: string
+          expires_at?: string | null
           id?: string
+          kind?: string
           member_id: string
+          read_at?: string | null
         }
         Update: {
+          audio_url?: string | null
           coach_id?: string
           content?: string
           created_at?: string
+          expires_at?: string | null
           id?: string
+          kind?: string
           member_id?: string
+          read_at?: string | null
         }
         Relationships: []
       }
       daily_checks: {
         Row: {
           check_date: string
+          completed_actions: Json
           created_at: string
           energy: number | null
+          extra: Json
           id: string
           mood: number | null
           notes: string | null
@@ -53,8 +67,10 @@ export type Database = {
         }
         Insert: {
           check_date?: string
+          completed_actions?: Json
           created_at?: string
           energy?: number | null
+          extra?: Json
           id?: string
           mood?: number | null
           notes?: string | null
@@ -65,8 +81,10 @@ export type Database = {
         }
         Update: {
           check_date?: string
+          completed_actions?: Json
           created_at?: string
           energy?: number | null
+          extra?: Json
           id?: string
           mood?: number | null
           notes?: string | null
@@ -149,6 +167,51 @@ export type Database = {
           },
         ]
       }
+      meal_templates: {
+        Row: {
+          carbs: number
+          coach_id: string | null
+          created_at: string
+          description: string | null
+          fat: number
+          id: string
+          is_premium: boolean
+          items: Json
+          kcal: number
+          name: string
+          protein: number
+          slot: string
+        }
+        Insert: {
+          carbs?: number
+          coach_id?: string | null
+          created_at?: string
+          description?: string | null
+          fat?: number
+          id?: string
+          is_premium?: boolean
+          items?: Json
+          kcal?: number
+          name: string
+          protein?: number
+          slot: string
+        }
+        Update: {
+          carbs?: number
+          coach_id?: string | null
+          created_at?: string
+          description?: string | null
+          fat?: number
+          id?: string
+          is_premium?: boolean
+          items?: Json
+          kcal?: number
+          name?: string
+          protein?: number
+          slot?: string
+        }
+        Relationships: []
+      }
       meals: {
         Row: {
           created_at: string
@@ -185,6 +248,7 @@ export type Database = {
           goal: string | null
           height_cm: number | null
           id: string
+          is_premium: boolean
           last_name: string | null
           onboarding_completed: boolean
           sex: string | null
@@ -202,6 +266,7 @@ export type Database = {
           goal?: string | null
           height_cm?: number | null
           id: string
+          is_premium?: boolean
           last_name?: string | null
           onboarding_completed?: boolean
           sex?: string | null
@@ -219,6 +284,7 @@ export type Database = {
           goal?: string | null
           height_cm?: number | null
           id?: string
+          is_premium?: boolean
           last_name?: string | null
           onboarding_completed?: boolean
           sex?: string | null
