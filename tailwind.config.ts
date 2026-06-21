@@ -87,6 +87,23 @@ export default {
           "0%, 100%": { boxShadow: "0 0 20px -5px hsl(160 84% 39% / 0.3)" },
           "50%": { boxShadow: "0 0 30px -5px hsl(160 84% 39% / 0.5)" },
         },
+        "flame-flicker": {
+          "0%, 100%": { transform: "scale(1) rotate(-1deg)", opacity: "1" },
+          "50%": { transform: "scale(1.08) rotate(2deg)", opacity: "0.9" },
+        },
+        "success-pop": {
+          "0%": { transform: "scale(0)", opacity: "0" },
+          "60%": { transform: "scale(1.3)", opacity: "1" },
+          "100%": { transform: "scale(1)", opacity: "1" },
+        },
+        "ring-pop": {
+          "0%": { transform: "scale(0)", opacity: "0.8" },
+          "100%": { transform: "scale(2.4)", opacity: "0" },
+        },
+        "shimmer": {
+          "0%": { backgroundPosition: "-200% 0" },
+          "100%": { backgroundPosition: "200% 0" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -94,6 +111,10 @@ export default {
         "fade-in": "fade-in 0.5s ease-out forwards",
         "slide-up": "slide-up 0.6s ease-out forwards",
         "pulse-glow": "pulse-glow 3s ease-in-out infinite",
+        "flame-flicker": "flame-flicker 1.6s ease-in-out infinite",
+        "success-pop": "success-pop 0.45s cubic-bezier(0.34,1.56,0.64,1) forwards",
+        "ring-pop": "ring-pop 0.6s ease-out forwards",
+        "shimmer": "shimmer 2.5s linear infinite",
       },
     },
   },

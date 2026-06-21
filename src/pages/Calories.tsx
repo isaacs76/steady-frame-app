@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { Search, Plus, Trash2, Flame, Beef, Wheat, Droplets, Save, X } from "lucide-react";
+import SmartPlates from "@/components/nutrition/SmartPlates";
 
 type Food = {
   id: string;
@@ -112,6 +113,15 @@ const Calories = () => {
         <p className="text-muted-foreground text-sm mt-0.5">
           Compose ton repas, obtiens tes macros
         </p>
+      </div>
+
+      {/* Smart Plates / Assiette virtuelle */}
+      <SmartPlates />
+
+      <div className="flex items-center gap-3">
+        <div className="h-px flex-1 bg-border/50" />
+        <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Ou compose</span>
+        <div className="h-px flex-1 bg-border/50" />
       </div>
 
       {/* Meal Summary */}

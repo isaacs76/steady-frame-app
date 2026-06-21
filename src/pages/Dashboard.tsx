@@ -7,6 +7,8 @@ import { useProfile } from "@/hooks/useProfile";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import DailyPlan from "@/components/DailyPlan";
+import AnimatedScoreRing from "@/components/AnimatedScoreRing";
+import CoachNudgeCard from "@/components/CoachNudgeCard";
 import DisciplineContract from "@/components/DisciplineContract";
 import CycleModule from "@/components/CycleModule";
 import CraquageMode from "@/components/CraquageMode";
@@ -87,14 +89,12 @@ const Dashboard = () => {
         <p className="text-sm font-medium leading-relaxed">"{dailyQuote.quote}"</p>
       </div>
 
+      {/* Coach nudge */}
+      <CoachNudgeCard />
+
       {/* Score + CTA */}
       <div className="glass-card p-5 flex items-center gap-5 premium-shadow">
-        <div className="score-ring w-20 h-20 shrink-0">
-          <div className="text-center">
-            <span className="text-2xl font-bold gradient-text">{totalScore ?? "–"}</span>
-            <p className="text-[9px] text-muted-foreground">/ 100</p>
-          </div>
-        </div>
+        <AnimatedScoreRing score={totalScore} size={80} />
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-sm">Score moyen</p>
           <p className="text-muted-foreground text-xs mt-1 leading-relaxed">
