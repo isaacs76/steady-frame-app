@@ -46,6 +46,11 @@
     --success: 160 84% 39%;
     --warning: 38 92% 50%;
     --info: 217 91% 60%;
+
+    /* === Système des 3 Piles (Stacks) === */
+    --stack-energy: 160 84% 39%;       /* Vert : performance, carburant, entraînement */
+    --stack-recovery: 210 90% 58%;     /* Bleu : sommeil, micro-nutrition, repos */
+    --stack-safety: 0 72% 51%;         /* Rouge : alertes, craquage, baisse critique */
   }
 }
 
@@ -97,4 +102,31 @@
     -ms-overflow-style: none;
   }
   .scrollbar-hide::-webkit-scrollbar { display: none; }
+
+  /* === Stack utilities === */
+  .stack-energy   { color: hsl(var(--stack-energy)); }
+  .stack-recovery { color: hsl(var(--stack-recovery)); }
+  .stack-safety   { color: hsl(var(--stack-safety)); }
+  .bg-stack-energy   { background-color: hsl(var(--stack-energy) / 0.12); color: hsl(var(--stack-energy)); }
+  .bg-stack-recovery { background-color: hsl(var(--stack-recovery) / 0.14); color: hsl(var(--stack-recovery)); }
+  .bg-stack-safety   { background-color: hsl(var(--stack-safety) / 0.14); color: hsl(var(--stack-safety)); }
+  .border-stack-energy   { border-color: hsl(var(--stack-energy) / 0.45); }
+  .border-stack-recovery { border-color: hsl(var(--stack-recovery) / 0.45); }
+  .border-stack-safety   { border-color: hsl(var(--stack-safety) / 0.45); }
+
+  /* Halos d'ambiance pour le mode dominant */
+  .aura-recovery {
+    background:
+      radial-gradient(circle at 0% 0%, hsl(var(--stack-recovery) / 0.18), transparent 55%),
+      radial-gradient(circle at 100% 100%, hsl(var(--stack-recovery) / 0.10), transparent 60%);
+  }
+  .aura-energy {
+    background:
+      radial-gradient(circle at 0% 0%, hsl(var(--stack-energy) / 0.18), transparent 55%),
+      radial-gradient(circle at 100% 100%, hsl(var(--stack-energy) / 0.10), transparent 60%);
+  }
+  .aura-safety {
+    background:
+      radial-gradient(circle at 50% 0%, hsl(var(--stack-safety) / 0.22), transparent 60%);
+  }
 }
