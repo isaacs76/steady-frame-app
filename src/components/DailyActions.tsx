@@ -110,6 +110,23 @@ const DailyActions = () => {
     safety: "SÉCURITÉ",
   } as const;
 
+  // Literal classes (preserve Tailwind/CSS purge)
+  const stackBg = {
+    energy: "bg-stack-energy",
+    recovery: "bg-stack-recovery",
+    safety: "bg-stack-safety",
+  } as const;
+  const stackBorder = {
+    energy: "border-stack-energy",
+    recovery: "border-stack-recovery",
+    safety: "border-stack-safety",
+  } as const;
+  const stackAura = {
+    energy: "aura-energy",
+    recovery: "aura-recovery",
+    safety: "aura-safety",
+  } as const;
+
   const modeBanner =
     mode === "critical"
       ? {
@@ -156,9 +173,9 @@ const DailyActions = () => {
         <motion.div
           initial={{ opacity: 0, y: -4 }}
           animate={{ opacity: 1, y: 0 }}
-          className={`glass-card p-3 flex items-center gap-3 border-stack-${modeBanner.tone} aura-${modeBanner.tone} overflow-hidden`}
+          className={`glass-card p-3 flex items-center gap-3 ${stackBorder[modeBanner.tone]} ${stackAura[modeBanner.tone]} overflow-hidden`}
         >
-          <div className={`w-8 h-8 rounded-lg bg-stack-${modeBanner.tone} flex items-center justify-center`}>
+          <div className={`w-8 h-8 rounded-lg ${stackBg[modeBanner.tone]} flex items-center justify-center`}>
             <modeBanner.icon className="w-4 h-4" />
           </div>
           <div className="flex-1 min-w-0">
@@ -238,7 +255,7 @@ const DailyActions = () => {
                   )}
                 </div>
                 <span
-                  className={`text-[9px] uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded bg-stack-${a.stack}`}
+                  className={`text-[9px] uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded ${stackBg[a.stack]}`}
                 >
                   {stackLabel[a.stack]}
                 </span>
