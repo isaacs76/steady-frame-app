@@ -1,26 +1,68 @@
 import { useState } from "react";
-import { Clock, Flame, ChefHat, Search } from "lucide-react";
+import { Clock, Flame, ChefHat, Search, Sparkles } from "lucide-react";
 import { categories, recipes } from "@/data/recipes";
+import Calories from "./Calories";
+import { useDailyState } from "@/hooks/useDailyState";
+
+type Tab = "assiettes" | "recettes";
 
 const Nutrition = () => {
+  const [tab, setTab] = useState<Tab>("assiettes");
+  const { mode } = useDailyState();
+
+  return (
+    <div className="space-y-5 animate-fade-in">
+      <div>
+        <h1 className="text-xl font-bold">Nutrition</h1>
+        <p className="text-muted-foreground text-sm mt-0.5">
+          Assiettes, recettes et calculateur
+        </p>
+      </div>
+
+      {mode === "critical" && (
+        <div className="glass-card p-3 border-stack-recovery aura-recovery flex items-start gap-3">
+          <div className="w-8 h-8 rounded-lg bg-stack-recovery flex items-center justify-center shrink-0">
+            <Sparkles className="w-4 h-4" />
+          </div>
+          <p className="text-xs leading-relaxed">
+            Aujourd'hui, privilégie un template d'assiette <b>riche en micronutriments</b> (fer, oméga-3, magnésium) pour compenser ta baisse d'énergie.
+          </p>
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 gap-2 p-1 bg-secondary/40 rounded-xl">
+        {(["assiettes", "recettes"] as Tab[]).map((t) => (
+          <button
+            key={t}
+            onClick={() => setTab(t)}
+            className={`py-2 rounded-lg text-xs font-semibold transition-all ${
+              tab === t
+                ? "bg-primary text-primary-foreground shadow"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {t === "assiettes" ? "Assiettes & Calculateur" : "Recettes"}
+          </button>
+        ))}
+      </div>
+
+      {tab === "assiettes" ? <Calories /> : <RecipesPanel />}
+    </div>
+  );
+};
+
+const RecipesPanel = () => {
   const [activeCategory, setActiveCategory] = useState("breakfast");
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedRecipe, setSelectedRecipe] = useState<string | null>(null);
   const filtered = recipes.filter((r) => {
     const matchCat = r.category === activeCategory;
     const matchSearch = !searchTerm || r.name.toLowerCase().includes(searchTerm.toLowerCase());
     return matchCat && matchSearch;
   });
-  const [selectedRecipe, setSelectedRecipe] = useState<string | null>(null);
 
   return (
-    <div className="space-y-5 animate-fade-in">
-      <div>
-        <h1 className="text-xl font-bold">Recettes</h1>
-        <p className="text-muted-foreground text-sm mt-0.5">
-          {recipes.length} recettes disponibles
-        </p>
-      </div>
-
+    <div className="space-y-4 animate-fade-in">
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <input

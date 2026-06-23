@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, Sparkles, Lock } from "lucide-react";
+import { Check, Sparkles, Lock, Shield, Zap, Droplet } from "lucide-react";
 import confetti from "canvas-confetti";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { usePremium } from "@/hooks/usePremium";
+import { useDailyState } from "@/hooks/useDailyState";
 import { supabase } from "@/integrations/supabase/client";
 import { getDailyActions, DailyAction } from "@/data/dailyPlanRules";
 import { useNavigate } from "react-router-dom";
@@ -35,6 +36,7 @@ const DailyActions = () => {
   const { user } = useAuth();
   const { profile } = useProfile();
   const { isPremium } = usePremium();
+  const { mode, cyclePhase, reasons } = useDailyState();
   const navigate = useNavigate();
   const [actions, setActions] = useState<DailyAction[]>([]);
   const [done, setDone] = useState<string[]>([]);
@@ -55,7 +57,7 @@ const DailyActions = () => {
         .maybeSingle();
 
       const last = (data as any) as CheckData & { id?: string; completed_actions?: string[] } | null;
-      const { actions: acts, adjustment: adj } = getDailyActions(profile, last);
+      const { actions: acts, adjustment: adj } = getDailyActions(profile, last, { cyclePhase });
       setActions(acts);
       setAdjustment(adj);
 
@@ -66,7 +68,7 @@ const DailyActions = () => {
         setDone(Array.isArray(last?.completed_actions) ? (last!.completed_actions as string[]) : []);
       }
     })();
-  }, [user, profile]);
+  }, [user, profile, cyclePhase]);
 
   const toggle = async (a: DailyAction) => {
     if (a.premium && !isPremium) {
@@ -102,6 +104,46 @@ const DailyActions = () => {
     ? Math.round((done.length / actions.length) * 100)
     : 0;
 
+  const stackLabel = {
+    energy: "ÉNERGIE",
+    recovery: "RÉCUPÉRATION",
+    safety: "SÉCURITÉ",
+  } as const;
+
+  // Literal classes (preserve Tailwind/CSS purge)
+  const stackBg = {
+    energy: "bg-stack-energy",
+    recovery: "bg-stack-recovery",
+    safety: "bg-stack-safety",
+  } as const;
+  const stackBorder = {
+    energy: "border-stack-energy",
+    recovery: "border-stack-recovery",
+    safety: "border-stack-safety",
+  } as const;
+  const stackAura = {
+    energy: "aura-energy",
+    recovery: "aura-recovery",
+    safety: "aura-safety",
+  } as const;
+
+  const modeBanner =
+    mode === "critical"
+      ? {
+          tone: "recovery" as const,
+          icon: Droplet,
+          title: "Mode RÉCUPÉRATION prioritaire",
+          sub: reasons.length ? reasons.join(" · ") : "Objectifs haute intensité masqués",
+        }
+      : mode === "optimal"
+        ? {
+            tone: "energy" as const,
+            icon: Zap,
+            title: "Mode PERFORMANCE",
+            sub: "Tu es en forme. Pousse intelligemment.",
+          }
+        : null;
+
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
@@ -114,12 +156,34 @@ const DailyActions = () => {
       {/* Progress bar */}
       <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
         <motion.div
-          className="h-full bg-gradient-to-r from-primary to-emerald-400"
+          className={`h-full ${
+            mode === "critical"
+              ? "bg-stack-recovery"
+              : mode === "optimal"
+                ? "bg-stack-energy"
+                : "bg-gradient-to-r from-primary to-emerald-400"
+          }`}
           initial={{ width: 0 }}
           animate={{ width: `${completion}%` }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         />
       </div>
+
+      {modeBanner && (
+        <motion.div
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          className={`glass-card p-3 flex items-center gap-3 ${stackBorder[modeBanner.tone]} ${stackAura[modeBanner.tone]} overflow-hidden`}
+        >
+          <div className={`w-8 h-8 rounded-lg ${stackBg[modeBanner.tone]} flex items-center justify-center`}>
+            <modeBanner.icon className="w-4 h-4" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-xs font-bold tracking-wide">{modeBanner.title}</p>
+            <p className="text-[10px] text-muted-foreground">{modeBanner.sub}</p>
+          </div>
+        </motion.div>
+      )}
 
       {adjustment && (
         <motion.div
@@ -191,15 +255,9 @@ const DailyActions = () => {
                   )}
                 </div>
                 <span
-                  className={`text-[9px] uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded ${
-                    a.kind === "fuel"
-                      ? "bg-primary/10 text-primary"
-                      : a.kind === "recover"
-                        ? "bg-info/10 text-info"
-                        : "bg-warning/10 text-warning"
-                  }`}
+                  className={`text-[9px] uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded ${stackBg[a.stack]}`}
                 >
-                  {a.kind}
+                  {stackLabel[a.stack]}
                 </span>
                 {locked && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
               </motion.button>

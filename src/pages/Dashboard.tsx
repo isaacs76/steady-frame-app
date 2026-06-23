@@ -12,12 +12,14 @@ import CoachNudgeCard from "@/components/CoachNudgeCard";
 import DisciplineContract from "@/components/DisciplineContract";
 import CycleModule from "@/components/CycleModule";
 import CraquageMode from "@/components/CraquageMode";
+import { useDailyState } from "@/hooks/useDailyState";
 
 const Dashboard = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const dailyQuote = getDailyQuote();
   const { profile } = useProfile();
+  const { mode } = useDailyState();
   const [weekData, setWeekData] = useState<{ day: string; score: number }[]>([]);
   const [stats, setStats] = useState({ energy: "–", sleep: "–", streak: 0, todayDone: false });
 
@@ -77,8 +79,11 @@ const Dashboard = () => {
     ? Math.round(weekData.reduce((a, b) => a + b.score, 0) / weekData.length)
     : null;
 
+  const auraClass =
+    mode === "critical" ? "aura-recovery" : mode === "optimal" ? "aura-energy" : "";
+
   return (
-    <div className="space-y-5 animate-fade-in">
+    <div className={`space-y-5 animate-fade-in -mx-4 sm:-mx-6 px-4 sm:px-6 ${auraClass}`}>
       <div>
         <h1 className="text-xl font-bold">{greeting}</h1>
         <p className="text-muted-foreground text-sm mt-0.5 capitalize">{todayFormatted}</p>
@@ -189,23 +194,17 @@ const Dashboard = () => {
         </div>
       )}
 
-      {/* Quick Actions */}
-      <div className="grid grid-cols-2 gap-3">
-        <button
-          onClick={() => navigate("/nutrition")}
-          className="glass-card p-4 text-left hover:border-primary/30 transition-colors"
-        >
-          <p className="text-sm font-medium">Recettes</p>
-          <p className="text-[10px] text-muted-foreground mt-1">Explorer la bibliothèque</p>
-        </button>
-        <button
-          onClick={() => navigate("/calories")}
-          className="glass-card p-4 text-left hover:border-primary/30 transition-colors"
-        >
+      {/* Quick Action */}
+      <button
+        onClick={() => navigate("/nutrition")}
+        className="w-full glass-card p-4 text-left hover:border-primary/30 transition-colors flex items-center justify-between"
+      >
+        <div>
           <p className="text-sm font-medium">Nutrition</p>
-          <p className="text-[10px] text-muted-foreground mt-1">Calculer tes macros</p>
-        </button>
-      </div>
+          <p className="text-[10px] text-muted-foreground mt-1">Recettes, assiettes et calculateur</p>
+        </div>
+        <ArrowRight className="w-4 h-4 text-muted-foreground" />
+      </button>
     </div>
   );
 };
