@@ -134,6 +134,7 @@ export type DailyAction = {
   label: string;
   detail?: string;
   kind: "fuel" | "recover" | "reset";
+  stack: "energy" | "recovery" | "safety";
   premium?: boolean;
 };
 
@@ -146,42 +147,66 @@ const baseActions = (goal: string): DailyAction[] => {
         : "Repas équilibré (P/G/L)";
 
   return [
-    { id: "hydration", label: "Hydratation 2L d'eau", detail: "Bois régulièrement, pas d'un coup", kind: "fuel" },
-    { id: "fuel-meal", label: fuelLabel, detail: "Le carburant de ta journée", kind: "fuel" },
-    { id: "walk", label: "10 min de marche", detail: "Post-repas si possible", kind: "recover" },
-    { id: "mobility", label: "5 min mobilité", detail: "Hanches + épaules", kind: "recover" },
-    { id: "sleep-cutoff", label: "Écrans coupés 22h", detail: "Sommeil sacré", kind: "reset" },
-    { id: "magnesium", label: "Magnésium ce soir", detail: "300mg bisglycinate", kind: "reset", premium: true },
+    { id: "hydration",   label: "Hydratation 2L d'eau", detail: "Bois régulièrement, pas d'un coup", kind: "fuel",   stack: "energy" },
+    { id: "fuel-meal",   label: fuelLabel,              detail: "Le carburant de ta journée",        kind: "fuel",   stack: "energy" },
+    { id: "walk",        label: "10 min de marche",     detail: "Post-repas si possible",            kind: "recover", stack: "recovery" },
+    { id: "mobility",    label: "5 min mobilité",       detail: "Hanches + épaules",                 kind: "recover", stack: "recovery" },
+    { id: "sleep-cutoff",label: "Écrans coupés 22h",    detail: "Sommeil sacré",                     kind: "reset",  stack: "recovery" },
+    { id: "magnesium",   label: "Magnésium ce soir",    detail: "300mg bisglycinate",                kind: "reset",  stack: "recovery", premium: true },
   ];
 };
 
 export const getDailyActions = (
   profile?: ProfileData | null,
-  lastCheck?: (CheckData & { completed_actions?: string[] }) | null
-): { actions: DailyAction[]; adjustment: string | null } => {
+  lastCheck?: (CheckData & { completed_actions?: string[] }) | null,
+  context?: { cyclePhase?: "menstrual" | "follicular" | "ovulation" | "luteal" | null }
+): { actions: DailyAction[]; adjustment: string | null; mode: "critical" | "optimal" | "standard" } => {
   const goal = profile?.goal || "default";
-  const actions = baseActions(goal);
+  let actions = baseActions(goal);
 
   let adjustment: string | null = null;
+  let mode: "critical" | "optimal" | "standard" = "standard";
   const energy = lastCheck?.energy ?? null;
   const sleep = lastCheck?.sleep_hours ?? null;
   const pain = lastCheck?.extra?.pain ?? null;
   const focus = lastCheck?.extra?.focus ?? null;
+  const cyclePhase = context?.cyclePhase ?? null;
 
-  if ((energy !== null && energy <= 2) || (sleep !== null && sleep <= 2)) {
+  const critical = (energy !== null && energy <= 2) || cyclePhase === "menstrual";
+  if (critical) mode = "critical";
+  else if (energy !== null && energy >= 4) mode = "optimal";
+
+  // === ÉTAT CRITIQUE → bascule "Récupération prioritaire" (dominante bleue)
+  if (critical) {
+    // Masque les objectifs haute intensité
+    actions = actions.filter((a) => a.id !== "fuel-meal" || cyclePhase !== "menstrual");
+
+    if (cyclePhase === "menstrual") {
+      adjustment =
+        "Phase menstruelle : priorité au fer, oméga-3 et au sommeil. Pas de haute intensité aujourd'hui.";
+      actions.unshift(
+        { id: "cycle-iron",   label: "Repas riche en fer (lentilles, épinards)", detail: "Compense la perte naturelle", kind: "fuel",    stack: "recovery" },
+        { id: "cycle-omega",  label: "Source d'oméga-3",                          detail: "Saumon, sardines, chia, lin", kind: "fuel",    stack: "recovery" },
+        { id: "cycle-rest",   label: "Marche légère ou repos",                    detail: "Pas de force, pas d'HIIT",    kind: "recover", stack: "recovery" },
+        { id: "cycle-sleep",  label: "Sommeil prioritaire (+30 min)",             detail: "Récupération hormonale",       kind: "reset",   stack: "recovery" }
+      );
+    } else {
+      adjustment =
+        "Ajustement Terrain : ajoute 50g de glucides complexes à midi pour ton système nerveux et double ton magnésium ce soir.";
+      actions.unshift(
+        { id: "adj-carbs", label: "+50g glucides complexes à midi", detail: "Riz, patate douce ou avoine", kind: "fuel",  stack: "recovery" },
+        { id: "adj-mag",   label: "Magnésium x2 ce soir",            detail: "Récup système nerveux",      kind: "reset", stack: "recovery" }
+      );
+    }
+  } else if (sleep !== null && sleep <= 2) {
     adjustment =
-      "Ajustement Terrain : ajoute 50g de glucides complexes à midi pour ton système nerveux et double ton magnésium ce soir.";
+      "Sommeil court : hydrate-toi davantage et coupe les écrans plus tôt ce soir.";
     actions.unshift({
-      id: "adj-carbs",
-      label: "+50g glucides complexes à midi",
-      detail: "Riz, patate douce ou avoine",
+      id: "adj-hydra",
+      label: "+500ml d'eau dans la matinée",
+      detail: "Compense la dette de sommeil",
       kind: "fuel",
-    });
-    actions.unshift({
-      id: "adj-mag",
-      label: "Magnésium x2 ce soir",
-      detail: "Récup système nerveux",
-      kind: "reset",
+      stack: "recovery",
     });
   }
 
@@ -191,6 +216,7 @@ export const getDailyActions = (
       label: "Session mobilité (zéro charge)",
       detail: "Pas de force aujourd'hui",
       kind: "recover",
+      stack: "recovery",
     });
   }
 
@@ -200,8 +226,9 @@ export const getDailyActions = (
       label: "Respiration 4-7-8 x 4 cycles",
       detail: "Avant la première tâche",
       kind: "reset",
+      stack: "recovery",
     });
   }
 
-  return { actions, adjustment };
+  return { actions, adjustment, mode };
 };
