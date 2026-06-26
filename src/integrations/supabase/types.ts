@@ -175,6 +175,7 @@ export type Database = {
           description: string | null
           fat: number
           id: string
+          image_url: string | null
           is_premium: boolean
           items: Json
           kcal: number
@@ -189,6 +190,7 @@ export type Database = {
           description?: string | null
           fat?: number
           id?: string
+          image_url?: string | null
           is_premium?: boolean
           items?: Json
           kcal?: number
@@ -203,6 +205,7 @@ export type Database = {
           description?: string | null
           fat?: number
           id?: string
+          image_url?: string | null
           is_premium?: boolean
           items?: Json
           kcal?: number
