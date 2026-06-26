@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { User, Mail, Target, Activity, ChevronRight, LogOut, Ruler, Weight, Calendar, Users } from "lucide-react";
+import { User, Mail, Target, Activity, ChevronRight, LogOut, Ruler, Weight, Calendar, Users, KeyRound } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { supabase } from "@/integrations/supabase/client";
@@ -210,6 +210,16 @@ const Profile = () => {
                 <div className="text-left">
                   <p className="text-sm font-medium">Modifier mon profil</p>
                   <p className="text-[10px] text-muted-foreground">Modifier tes informations</p>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-muted-foreground" />
+            </button>
+            <button onClick={() => navigate("/session")} className="w-full flex items-center justify-between p-4 hover:bg-secondary/30 transition-colors">
+              <div className="flex items-center gap-3">
+                <KeyRound className="w-4 h-4 text-muted-foreground" />
+                <div className="text-left">
+                  <p className="text-sm font-medium">Statut session</p>
+                  <p className="text-[10px] text-muted-foreground">Rôle, permissions et accès</p>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-muted-foreground" />
