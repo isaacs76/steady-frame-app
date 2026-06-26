@@ -4,6 +4,8 @@ import { Lock, Check, UtensilsCrossed, Sunrise, Sun, Moon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { usePremium } from "@/hooks/usePremium";
+import { useProfile } from "@/hooks/useProfile";
+import { computeDailyKcal, scaleTemplate } from "@/lib/nutritionTargets";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -18,6 +20,7 @@ type Template = {
   fat: number;
   is_premium: boolean;
   description: string | null;
+  image_url: string | null;
 };
 
 const slotMeta = {
@@ -29,6 +32,7 @@ const slotMeta = {
 const SmartPlates = () => {
   const { user } = useAuth();
   const { isPremium } = usePremium();
+  const { profile } = useProfile();
   const navigate = useNavigate();
   const [templates, setTemplates] = useState<Template[]>([]);
   const [activeSlot, setActiveSlot] = useState<"matin" | "midi" | "soir">("matin");
@@ -42,6 +46,7 @@ const SmartPlates = () => {
     })();
   }, []);
 
+  const dailyKcal = computeDailyKcal(profile);
   const filtered = templates.filter((t) => t.slot === activeSlot);
 
   const validate = async (tpl: Template) => {
@@ -73,7 +78,9 @@ const SmartPlates = () => {
       <div className="flex items-center gap-2">
         <UtensilsCrossed className="w-4 h-4 text-primary" />
         <h2 className="text-sm font-semibold">Assiette virtuelle</h2>
-        <span className="text-[10px] text-muted-foreground ml-auto">Fais simple, fais durable.</span>
+        <span className="text-[10px] text-muted-foreground ml-auto tabular-nums">
+          Cible : {dailyKcal} kcal/j
+        </span>
       </div>
 
       {/* Slot picker */}
@@ -110,61 +117,86 @@ const SmartPlates = () => {
           {filtered.map((tpl) => {
             const locked = tpl.is_premium && !isPremium;
             const done = justDone === tpl.id;
+            const m = scaleTemplate(tpl, dailyKcal);
             return (
               <div
                 key={tpl.id}
-                className={`glass-card p-4 relative overflow-hidden ${locked ? "opacity-90" : ""}`}
+                className={`glass-card p-3 relative overflow-hidden flex gap-3 ${locked ? "opacity-95" : ""}`}
               >
-                {locked && (
-                  <div className="absolute top-2 right-2 flex items-center gap-1 text-[9px] uppercase tracking-wider text-primary bg-primary/15 px-1.5 py-0.5 rounded">
-                    <Lock className="w-2.5 h-2.5" /> Premium
-                  </div>
-                )}
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-semibold">{tpl.name}</p>
-                  <p className="text-xs text-primary font-bold tabular-nums">{tpl.kcal} kcal</p>
-                </div>
-                {tpl.description && (
-                  <p className="text-[11px] text-muted-foreground mt-0.5">{tpl.description}</p>
-                )}
-                <div className="flex gap-3 mt-2">
-                  <span className="text-[10px] text-muted-foreground"><b className="text-foreground">{tpl.protein}g</b> P</span>
-                  <span className="text-[10px] text-muted-foreground"><b className="text-foreground">{tpl.carbs}g</b> G</span>
-                  <span className="text-[10px] text-muted-foreground"><b className="text-foreground">{tpl.fat}g</b> L</span>
+                {/* Photo culinaire */}
+                <div className="shrink-0 w-20 h-20 rounded-lg overflow-hidden bg-secondary/40 relative">
+                  {tpl.image_url ? (
+                    <img
+                      src={tpl.image_url}
+                      alt={tpl.name}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-secondary to-secondary/40" />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
                 </div>
 
-                <motion.button
-                  whileTap={{ scale: 0.97 }}
-                  onClick={() => validate(tpl)}
-                  disabled={validating === tpl.id}
-                  className={`mt-3 w-full py-2 rounded-lg text-sm font-medium flex items-center justify-center gap-2 transition-all ${
-                    done
-                      ? "bg-primary text-primary-foreground"
-                      : locked
-                        ? "bg-secondary/60 text-muted-foreground"
-                        : "bg-primary/15 text-primary hover:bg-primary/25"
-                  }`}
-                >
-                  {done ? (
-                    <>
-                      <motion.span
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        transition={{ type: "spring", stiffness: 500 }}
-                      >
-                        <Check className="w-4 h-4" />
-                      </motion.span>
-                      Validé
-                    </>
-                  ) : locked ? (
-                    <>
-                      <Lock className="w-3.5 h-3.5" />
-                      Débloquer Premium
-                    </>
-                  ) : (
-                    "Je valide cette assiette"
-                  )}
-                </motion.button>
+                <div className="flex-1 min-w-0 flex flex-col">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold leading-tight truncate">{tpl.name}</p>
+                      {tpl.description && (
+                        <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">
+                          {tpl.description}
+                        </p>
+                      )}
+                    </div>
+                    <p className="text-xs text-primary font-bold tabular-nums shrink-0">
+                      {m.kcal} kcal
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-3 mt-1.5">
+                    <span className="text-[10px] text-muted-foreground"><b className="text-foreground tabular-nums">{m.protein}g</b> P</span>
+                    <span className="text-[10px] text-muted-foreground"><b className="text-foreground tabular-nums">{m.carbs}g</b> G</span>
+                    <span className="text-[10px] text-muted-foreground"><b className="text-foreground tabular-nums">{m.fat}g</b> L</span>
+                    {locked && (
+                      <span className="ml-auto flex items-center gap-1 text-[9px] uppercase tracking-wider text-primary bg-primary/15 px-1.5 py-0.5 rounded">
+                        <Lock className="w-2.5 h-2.5" /> Premium
+                      </span>
+                    )}
+                  </div>
+
+                  <motion.button
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => validate(tpl)}
+                    disabled={validating === tpl.id}
+                    className={`mt-2 w-full py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-2 transition-all ${
+                      done
+                        ? "bg-primary text-primary-foreground"
+                        : locked
+                          ? "bg-secondary/60 text-muted-foreground"
+                          : "bg-primary/15 text-primary hover:bg-primary/25"
+                    }`}
+                  >
+                    {done ? (
+                      <>
+                        <motion.span
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          transition={{ type: "spring", stiffness: 500 }}
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                        </motion.span>
+                        Validé
+                      </>
+                    ) : locked ? (
+                      <>
+                        <Lock className="w-3 h-3" />
+                        Débloquer Premium
+                      </>
+                    ) : (
+                      "Je valide cette assiette"
+                    )}
+                  </motion.button>
+                </div>
               </div>
             );
           })}
