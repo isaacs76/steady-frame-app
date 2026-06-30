@@ -152,7 +152,7 @@ const baseActions = (goal: string): DailyAction[] => {
     { id: "walk",        label: "10 min de marche",     detail: "Post-repas si possible",            kind: "recover", stack: "recovery" },
     { id: "mobility",    label: "5 min mobilité",       detail: "Hanches + épaules",                 kind: "recover", stack: "recovery" },
     { id: "sleep-cutoff",label: "Écrans coupés 22h",    detail: "Sommeil sacré",                     kind: "reset",  stack: "recovery" },
-    { id: "magnesium",   label: "Magnésium ce soir",    detail: "300mg bisglycinate",                kind: "reset",  stack: "recovery", premium: true },
+    { id: "magnesium",   label: "Magnésium ce soir",    detail: "300mg bisglycinate · récup système nerveux", kind: "reset", stack: "recovery", premium: true },
   ];
 };
 
@@ -193,9 +193,12 @@ export const getDailyActions = (
     } else {
       adjustment =
         "Ajustement Terrain : ajoute 50g de glucides complexes à midi pour ton système nerveux et double ton magnésium ce soir.";
+      // Fusion : on remplace l'action magnésium standard par sa version doublée
+      // pour éviter les doublons dans "Mes Actions du Jour".
+      actions = actions.filter((a) => a.id !== "magnesium");
       actions.unshift(
-        { id: "adj-carbs", label: "+50g glucides complexes à midi", detail: "Riz, patate douce ou avoine", kind: "fuel",  stack: "recovery" },
-        { id: "adj-mag",   label: "Magnésium x2 ce soir",            detail: "Récup système nerveux",      kind: "reset", stack: "recovery" }
+        { id: "adj-carbs", label: "+50g glucides complexes à midi", detail: "Riz, patate douce ou avoine", kind: "fuel", stack: "recovery" },
+        { id: "magnesium", label: "Magnésium ce soir (x2)",          detail: "2×300mg bisglycinate · récup système nerveux", kind: "reset", stack: "recovery" }
       );
     }
   } else if (sleep !== null && sleep <= 2) {
