@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useProfile } from "@/hooks/useProfile";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { Heart, Flower2, Sparkles, Moon, Calendar } from "lucide-react";
+import { Heart, Flower2, Sparkles, Moon, Calendar, Apple, Bed, Dumbbell, Cookie } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -78,6 +78,33 @@ function getPhase(lastPeriod: string, cycleLength: number): { phase: Phase; day:
   return { phase: PHASES[key], day };
 }
 
+type CatKey = "nutrition" | "recovery" | "training" | "cravings";
+
+const CATEGORY_META: Record<CatKey, { label: string; icon: typeof Apple; tone: "energy" | "recovery" | "safety"; tint: string; badge: string }> = {
+  nutrition: { label: "Nutrition",     icon: Apple,    tone: "energy",   tint: "border-stack-energy/60",   badge: "bg-stack-energy" },
+  recovery:  { label: "Récupération",  icon: Bed,      tone: "recovery", tint: "border-stack-recovery/60", badge: "bg-stack-recovery" },
+  training:  { label: "Entraînement",  icon: Dumbbell, tone: "energy",   tint: "border-primary/50",        badge: "bg-primary/80" },
+  cravings:  { label: "Envies",        icon: Cookie,   tone: "safety",   tint: "border-stack-safety/60",   badge: "bg-stack-safety" },
+};
+
+const CategoryCard = ({ k, text }: { k: CatKey; text: string }) => {
+  const meta = CATEGORY_META[k];
+  const Icon = meta.icon;
+  return (
+    <div className={`glass-card p-3.5 border-l-2 ${meta.tint} flex gap-3`}>
+      <div className={`shrink-0 w-9 h-9 rounded-lg ${meta.badge} flex items-center justify-center`}>
+        <Icon className="w-4 h-4 text-foreground" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <span className={`inline-block text-[9px] font-bold uppercase tracking-wider ${meta.badge} px-1.5 py-0.5 rounded`}>
+          {meta.label}
+        </span>
+        <p className="text-xs leading-relaxed mt-1.5">{text}</p>
+      </div>
+    </div>
+  );
+};
+
 const CycleModule = ({ preview = false }: { preview?: boolean } = {}) => {
   const { user } = useAuth();
   const { profile } = useProfile();
@@ -97,11 +124,11 @@ const CycleModule = ({ preview = false }: { preview?: boolean } = {}) => {
     fakeLast.setDate(today.getDate() - (previewDay - 1));
     const { phase, day } = getPhase(fakeLast.toISOString().split("T")[0], cycleLength);
     const Icon = phase.icon;
-    const items = [
-      { label: "Nutrition", text: phase.nutrition },
-      { label: "Récupération", text: phase.recovery },
-      { label: "Entraînement", text: phase.training },
-      { label: "Envies", text: phase.cravings },
+    const items: { k: CatKey; text: string }[] = [
+      { k: "nutrition", text: phase.nutrition },
+      { k: "recovery",  text: phase.recovery },
+      { k: "training",  text: phase.training },
+      { k: "cravings",  text: phase.cravings },
     ];
     return (
       <div className="space-y-3">
@@ -133,12 +160,7 @@ const CycleModule = ({ preview = false }: { preview?: boolean } = {}) => {
         </div>
         <div className="space-y-2">
           {items.map((it) => (
-            <div key={it.label} className="glass-card p-3 border-l-2 border-primary/20">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">
-                {it.label}
-              </p>
-              <p className="text-xs mt-1 leading-relaxed">{it.text}</p>
-            </div>
+            <CategoryCard key={it.k} k={it.k} text={it.text} />
           ))}
         </div>
       </div>
@@ -207,11 +229,11 @@ const CycleModule = ({ preview = false }: { preview?: boolean } = {}) => {
   const { phase, day } = getPhase(profile.cycle_last_period_date, profile.cycle_length ?? 28);
   const Icon = phase.icon;
 
-  const items = [
-    { label: "Nutrition", text: phase.nutrition },
-    { label: "Récupération", text: phase.recovery },
-    { label: "Entraînement", text: phase.training },
-    { label: "Envies", text: phase.cravings },
+  const items: { k: CatKey; text: string }[] = [
+    { k: "nutrition", text: phase.nutrition },
+    { k: "recovery",  text: phase.recovery },
+    { k: "training",  text: phase.training },
+    { k: "cravings",  text: phase.cravings },
   ];
 
   return (
@@ -241,12 +263,7 @@ const CycleModule = ({ preview = false }: { preview?: boolean } = {}) => {
 
       <div className="space-y-2">
         {items.map((it) => (
-          <div key={it.label} className="glass-card p-3 border-l-2 border-primary/20">
-            <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">
-              {it.label}
-            </p>
-            <p className="text-xs mt-1 leading-relaxed">{it.text}</p>
-          </div>
+          <CategoryCard key={it.k} k={it.k} text={it.text} />
         ))}
       </div>
     </div>
