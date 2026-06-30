@@ -45,7 +45,7 @@ const CraquageMode = () => {
     intro = response.message;
     steps = [
       { icon: Droplets, label: "Action immédiate", text: response.action },
-      { icon: Target,   label: "Refocus",          text: response.refocus, breathing: true },
+      { icon: Target,   label: "Refocus",          text: response.refocus },
     ];
   }
 
