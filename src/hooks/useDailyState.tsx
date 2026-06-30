@@ -14,6 +14,12 @@ export type DailyState = {
   lastCheck:
     | { energy: number | null; sleep_hours: number | null; mood: number | null; check_date: string }
     | null;
+  nutritionBoost: {
+    slot: "matin" | "midi" | "soir";
+    extraKcal: number;
+    extraCarbs: number;
+    label: string;
+  } | null;
   loading: boolean;
 };
 
@@ -62,12 +68,25 @@ export function useDailyState(): DailyState {
     reasons.push("Énergie élevée");
   }
 
+  // Interconnexion temps réel : si Ajustement Terrain "+50g glucides midi",
+  // l'onglet Nutrition reçoit automatiquement le bonus sur l'assiette de midi.
+  let nutritionBoost: DailyState["nutritionBoost"] = null;
+  if (mode === "critical" && cycle?.phase !== "menstrual") {
+    nutritionBoost = {
+      slot: "midi",
+      extraKcal: 200,
+      extraCarbs: 50,
+      label: "+50g inclus pour ta récupération",
+    };
+  }
+
   return {
     mode,
     reasons,
     cyclePhase: cycle?.phase ?? null,
     cycleDay: cycle?.day ?? null,
     lastCheck,
+    nutritionBoost,
     loading,
   };
 }

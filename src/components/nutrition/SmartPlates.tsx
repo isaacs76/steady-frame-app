@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { usePremium } from "@/hooks/usePremium";
 import { useProfile } from "@/hooks/useProfile";
+import { useDailyState } from "@/hooks/useDailyState";
 import { computeDailyKcal, scaleTemplate } from "@/lib/nutritionTargets";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -33,6 +34,7 @@ const SmartPlates = () => {
   const { user } = useAuth();
   const { isPremium } = usePremium();
   const { profile } = useProfile();
+  const { nutritionBoost } = useDailyState();
   const navigate = useNavigate();
   const [templates, setTemplates] = useState<Template[]>([]);
   const [activeSlot, setActiveSlot] = useState<"matin" | "midi" | "soir">("matin");
@@ -117,12 +119,26 @@ const SmartPlates = () => {
           {filtered.map((tpl) => {
             const locked = tpl.is_premium && !isPremium;
             const done = justDone === tpl.id;
-            const m = scaleTemplate(tpl, dailyKcal);
+            const base = scaleTemplate(tpl, dailyKcal);
+            const boosted = nutritionBoost && nutritionBoost.slot === tpl.slot;
+            const m = boosted
+              ? {
+                  kcal: base.kcal + nutritionBoost!.extraKcal,
+                  protein: base.protein,
+                  carbs: base.carbs + nutritionBoost!.extraCarbs,
+                  fat: base.fat,
+                }
+              : base;
             return (
               <div
                 key={tpl.id}
-                className={`glass-card p-3 relative overflow-hidden flex gap-3 ${locked ? "opacity-95" : ""}`}
+                className={`glass-card p-3 relative overflow-hidden flex gap-3 ${locked ? "opacity-95" : ""} ${boosted ? "border-stack-recovery aura-recovery" : ""}`}
               >
+                {boosted && (
+                  <span className="absolute top-1.5 right-1.5 z-10 text-[9px] font-bold uppercase tracking-wider bg-stack-recovery text-foreground px-1.5 py-0.5 rounded shadow">
+                    {nutritionBoost!.label}
+                  </span>
+                )}
                 {/* Photo culinaire */}
                 <div className="shrink-0 w-20 h-20 rounded-lg overflow-hidden bg-secondary/40 relative">
                   {tpl.image_url ? (
