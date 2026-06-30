@@ -2,12 +2,14 @@ import { useState } from "react";
 import { AlertTriangle, Droplets, Zap, Target, X, Heart, Mic, Wind } from "lucide-react";
 import { getCraquageResponse } from "@/data/craquageMessages";
 import { useDailyState } from "@/hooks/useDailyState";
+import BreathingGuide from "./BreathingGuide";
 
-type Step = { icon: typeof Zap; label: string; text: string };
+type Step = { icon: typeof Zap; label: string; text: string; breathing?: boolean };
 
 const CraquageMode = () => {
   const [open, setOpen] = useState(false);
   const [response, setResponse] = useState(getCraquageResponse());
+  const [breathingOn, setBreathingOn] = useState(false);
   const { cyclePhase, lastCheck } = useDailyState();
 
   const handleOpen = () => {
@@ -27,7 +29,7 @@ const CraquageMode = () => {
     title = "Besoin de réconfort";
     intro = "Phase menstruelle : ton corps demande de la douceur, pas du contrôle.";
     steps = [
-      { icon: Wind,  label: "1. Respiration Focus", text: "1 minute, inspire 4s / expire 6s." },
+      { icon: Wind,  label: "1. Respiration Focus", text: "1 minute, inspire 4s / expire 6s.", breathing: true },
       { icon: Heart, label: "2. Plaisir cadré",     text: "Prends 1 carré de chocolat noir 70%+. Un seul." },
       { icon: Mic,   label: "3. SOS Vocal Coach",   text: "Envoie un message à ton coach si tu en as besoin." },
     ];
@@ -36,14 +38,14 @@ const CraquageMode = () => {
     intro = "Tu n'as pas une envie. Tu as une fatigue à compenser.";
     steps = [
       { icon: Droplets, label: "1. Hydrate-toi",      text: "500ml d'eau d'un coup, ajoute une pincée de sel." },
-      { icon: Wind,     label: "2. Respire",          text: "Cohérence cardiaque 3 minutes." },
+      { icon: Wind,     label: "2. Respire",          text: "Cohérence cardiaque 3 minutes.", breathing: true },
       { icon: Zap,      label: "3. Magnésium + dodo", text: "300mg bisglycinate, écrans coupés." },
     ];
   } else {
     intro = response.message;
     steps = [
       { icon: Droplets, label: "Action immédiate", text: response.action },
-      { icon: Target,   label: "Refocus",          text: response.refocus },
+      { icon: Target,   label: "Refocus",          text: response.refocus, breathing: true },
     ];
   }
 
@@ -97,6 +99,21 @@ const CraquageMode = () => {
             <s.icon className="w-3 h-3" /> {s.label}
           </p>
           <p className="text-sm font-medium">{s.text}</p>
+          {s.breathing && (
+            <div className="pt-2">
+              {!breathingOn ? (
+                <button
+                  onClick={() => setBreathingOn(true)}
+                  className="w-full py-2 rounded-lg bg-stack-recovery/20 text-foreground border border-stack-recovery/40 text-xs font-semibold flex items-center justify-center gap-2 hover:bg-stack-recovery/30 transition"
+                >
+                  <Wind className="w-3.5 h-3.5" />
+                  Lancer la respiration (3 min)
+                </button>
+              ) : (
+                <BreathingGuide onClose={() => setBreathingOn(false)} />
+              )}
+            </div>
+          )}
         </div>
       ))}
 
