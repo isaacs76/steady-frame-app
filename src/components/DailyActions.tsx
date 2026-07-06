@@ -244,11 +244,11 @@ const DailyActions = () => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p
-                    className={`text-sm font-medium transition-all ${
-                      isDone ? "text-muted-foreground line-through" : ""
+                    className={`text-sm font-medium transition-opacity duration-300 ${
+                      isDone ? "opacity-60" : "opacity-100"
                     }`}
                   >
-                    {a.label}
+                    <span className={`line-strike ${isDone ? "is-done" : ""}`}>{a.label}</span>
                   </p>
                   {a.detail && (
                     <p className="text-[11px] text-muted-foreground mt-0.5">{a.detail}</p>
