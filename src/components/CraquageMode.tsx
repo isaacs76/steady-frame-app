@@ -3,6 +3,7 @@ import { AlertTriangle, Droplets, Zap, Target, X, Heart, Mic, Wind } from "lucid
 import { getCraquageResponse } from "@/data/craquageMessages";
 import { useDailyState } from "@/hooks/useDailyState";
 import BreathingGuide from "./BreathingGuide";
+import { AnimatePresence, motion } from "framer-motion";
 
 type Step = { icon: typeof Zap; label: string; text: string; breathing?: boolean };
 
@@ -51,9 +52,10 @@ const CraquageMode = () => {
 
   if (!open) {
     return (
-      <button
+      <motion.button
+        whileTap={{ scale: 0.98 }}
         onClick={handleOpen}
-        className="w-full glass-card p-4 text-left hover:border-stack-safety transition-all border-stack-safety aura-safety"
+        className="w-full glass-card p-4 text-left hover:border-stack-safety transition-all border-stack-safety aura-safety press-tap"
       >
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-stack-safety flex items-center justify-center">
@@ -73,12 +75,18 @@ const CraquageMode = () => {
             SÉCURITÉ
           </span>
         </div>
-      </button>
+      </motion.button>
     );
   }
 
   return (
-    <div className="space-y-3 animate-fade-in">
+    <motion.div
+      initial={{ opacity: 0, height: 0 }}
+      animate={{ opacity: 1, height: "auto" }}
+      exit={{ opacity: 0, height: 0 }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      className="space-y-3 overflow-hidden"
+    >
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-bold flex items-center gap-2 stack-safety">
           <AlertTriangle className="w-4 h-4" />
@@ -94,36 +102,59 @@ const CraquageMode = () => {
       </div>
 
       {steps.map((s, i) => (
-        <div key={i} className="glass-card p-4 border-l-2 border-stack-safety space-y-1">
+        <motion.div
+          key={i}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.08 * i, duration: 0.35 }}
+          className="glass-card p-4 border-l-2 border-stack-safety space-y-1"
+        >
           <p className="text-[10px] text-muted-foreground uppercase tracking-wider flex items-center gap-1">
             <s.icon className="w-3 h-3" /> {s.label}
           </p>
           <p className="text-sm font-medium">{s.text}</p>
           {s.breathing && (
             <div className="pt-2">
-              {!breathingOn ? (
-                <button
-                  onClick={() => setBreathingOn(true)}
-                  className="w-full py-2 rounded-lg bg-stack-recovery/20 text-foreground border border-stack-recovery/40 text-xs font-semibold flex items-center justify-center gap-2 hover:bg-stack-recovery/30 transition"
-                >
-                  <Wind className="w-3.5 h-3.5" />
-                  Lancer la respiration (3 min)
-                </button>
-              ) : (
-                <BreathingGuide onClose={() => setBreathingOn(false)} />
-              )}
+              <AnimatePresence mode="wait" initial={false}>
+                {!breathingOn ? (
+                  <motion.button
+                    key="cta"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => setBreathingOn(true)}
+                    className="w-full py-2 rounded-lg bg-stack-recovery/20 text-foreground border border-stack-recovery/40 text-xs font-semibold flex items-center justify-center gap-2 hover:bg-stack-recovery/30 transition press-tap"
+                  >
+                    <Wind className="w-3.5 h-3.5" />
+                    Lancer la respiration (3 min)
+                  </motion.button>
+                ) : (
+                  <motion.div
+                    key="guide"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                    className="overflow-hidden"
+                  >
+                    <BreathingGuide onClose={() => setBreathingOn(false)} />
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           )}
-        </div>
+        </motion.div>
       ))}
 
-      <button
+      <motion.button
+        whileTap={{ scale: 0.98 }}
         onClick={() => setOpen(false)}
-        className="w-full py-3 rounded-lg bg-primary text-primary-foreground text-sm font-medium"
+        className="w-full py-3 rounded-lg bg-primary text-primary-foreground text-sm font-medium press-tap"
       >
         Je tiens bon
-      </button>
-    </div>
+      </motion.button>
+    </motion.div>
   );
 };
 
