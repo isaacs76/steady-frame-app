@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { Pause, Play, RotateCcw, X } from "lucide-react";
 
-// Cohérence cardiaque 3 min : inspire 5s / expire 5s = 18 cycles.
-const INHALE = 5;
-const EXHALE = 5;
+// Cohérence cardiaque 3 min : inspire 4s / expire 4s = rythme apaisant.
+const INHALE = 4;
+const EXHALE = 4;
 const CYCLE = INHALE + EXHALE;
 const TOTAL = 180; // secondes
 
@@ -78,7 +78,7 @@ const BreathingGuide = ({ onClose }: { onClose?: () => void }) => {
             scale: running && !done ? (inhaling ? 1 : 0.55) : 0.75,
             opacity: running && !done ? (inhaling ? 0.9 : 0.5) : 0.6,
           }}
-          transition={{ duration: inhaling ? INHALE : EXHALE, ease: "easeInOut" }}
+          transition={{ duration: inhaling ? INHALE : EXHALE, ease: "linear" }}
           style={{ width: 150, height: 150 }}
         />
         <motion.div
@@ -86,7 +86,7 @@ const BreathingGuide = ({ onClose }: { onClose?: () => void }) => {
           animate={{
             scale: running && !done ? (inhaling ? 1.15 : 0.45) : 0.8,
           }}
-          transition={{ duration: inhaling ? INHALE : EXHALE, ease: "easeInOut" }}
+          transition={{ duration: inhaling ? INHALE : EXHALE, ease: "linear" }}
           style={{ width: 150, height: 150 }}
         />
         <p className="relative text-xs font-semibold tabular-nums">
