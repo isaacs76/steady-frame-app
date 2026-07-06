@@ -129,4 +129,49 @@
     background:
       radial-gradient(circle at 50% 0%, hsl(var(--stack-safety) / 0.22), transparent 60%);
   }
+
+  /* === Micro-interactions premium === */
+  .press-tap {
+    @apply transition-transform duration-150 ease-out active:scale-[0.98];
+  }
+
+  .line-strike {
+    position: relative;
+    display: inline-block;
+  }
+  .line-strike::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 55%;
+    height: 1.5px;
+    width: 0%;
+    background: currentColor;
+    opacity: 0.7;
+    transition: width 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .line-strike.is-done::after {
+    width: 100%;
+  }
+
+  @keyframes ripple-wave {
+    0%   { transform: scale(0); opacity: 0.55; }
+    80%  { opacity: 0.15; }
+    100% { transform: scale(3.2); opacity: 0; }
+  }
+  .ripple-wave {
+    animation: ripple-wave 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes ring-pop {
+    0%   { transform: scale(0.9); opacity: 0.9; }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
+  .animate-ring-pop { animation: ring-pop 0.6s ease-out forwards; }
+
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.4); }
+    50%      { box-shadow: 0 0 0 6px hsl(var(--primary) / 0); }
+  }
+  .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
 }
