@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Lock, Check, UtensilsCrossed, Sunrise, Sun, Moon } from "lucide-react";
+import confetti from "canvas-confetti";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { usePremium } from "@/hooks/usePremium";
@@ -40,6 +41,8 @@ const SmartPlates = () => {
   const [activeSlot, setActiveSlot] = useState<"matin" | "midi" | "soir">("matin");
   const [validating, setValidating] = useState<string | null>(null);
   const [justDone, setJustDone] = useState<string | null>(null);
+  const [ripple, setRipple] = useState<string | null>(null);
+  const [validated, setValidated] = useState<string[]>([]);
 
   useEffect(() => {
     (async () => {
@@ -58,6 +61,8 @@ const SmartPlates = () => {
       return;
     }
     setValidating(tpl.id);
+    setRipple(tpl.id);
+    setTimeout(() => setRipple(null), 900);
     try {
       const { error } = await supabase.from("meals").insert({
         user_id: user.id,
@@ -66,8 +71,19 @@ const SmartPlates = () => {
       });
       if (error) throw error;
       setJustDone(tpl.id);
+      setValidated((v) => (v.includes(tpl.id) ? v : [...v, tpl.id]));
+      confetti({
+        particleCount: 22,
+        spread: 45,
+        startVelocity: 22,
+        scalar: 0.55,
+        ticks: 90,
+        origin: { y: 0.55 },
+        colors: ["#10b981", "#34d399", "#6ee7b7"],
+        disableForReducedMotion: true,
+      });
       toast.success(`${tpl.name} validé`);
-      setTimeout(() => setJustDone(null), 1500);
+      setTimeout(() => setJustDone(null), 2000);
     } catch {
       toast.error("Erreur");
     } finally {
@@ -119,6 +135,7 @@ const SmartPlates = () => {
           {filtered.map((tpl) => {
             const locked = tpl.is_premium && !isPremium;
             const done = justDone === tpl.id;
+            const isValidated = validated.includes(tpl.id);
             const base = scaleTemplate(tpl, dailyKcal);
             const boosted = nutritionBoost && nutritionBoost.slot === tpl.slot;
             const m = boosted
@@ -130,14 +147,14 @@ const SmartPlates = () => {
                 }
               : base;
             return (
-              <div
+              <motion.div
                 key={tpl.id}
-                className={`glass-card p-3 relative overflow-hidden flex gap-3 ${locked ? "opacity-95" : ""} ${boosted ? "border-stack-recovery aura-recovery" : ""}`}
+                animate={{ opacity: isValidated ? 0.72 : 1 }}
+                transition={{ duration: 0.4 }}
+                className={`glass-card p-3 relative overflow-hidden flex gap-3 ${locked ? "opacity-95" : ""} ${boosted ? "border-stack-recovery aura-recovery" : ""} ${isValidated ? "border-primary/50" : ""}`}
               >
-                {boosted && (
-                  <span className="absolute top-1.5 right-1.5 z-10 text-[9px] font-bold uppercase tracking-wider bg-stack-recovery text-foreground px-1.5 py-0.5 rounded shadow">
-                    {nutritionBoost!.label}
-                  </span>
+                {ripple === tpl.id && (
+                  <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-primary/40 ripple-wave z-20" />
                 )}
                 {/* Photo culinaire */}
                 <div className="shrink-0 w-20 h-20 rounded-lg overflow-hidden bg-secondary/40 relative">
@@ -156,7 +173,7 @@ const SmartPlates = () => {
 
                 <div className="flex-1 min-w-0 flex flex-col">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold leading-tight truncate">{tpl.name}</p>
                       {tpl.description && (
                         <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">
@@ -168,6 +185,11 @@ const SmartPlates = () => {
                       {m.kcal} kcal
                     </p>
                   </div>
+                  {boosted && (
+                    <span className="mt-1 inline-flex self-start text-[9px] font-bold uppercase tracking-wider bg-stack-recovery text-foreground px-1.5 py-0.5 rounded">
+                      {nutritionBoost!.label}
+                    </span>
+                  )}
 
                   <div className="flex items-center gap-3 mt-1.5">
                     <span className="text-[10px] text-muted-foreground"><b className="text-foreground tabular-nums">{m.protein}g</b> P</span>
@@ -180,40 +202,49 @@ const SmartPlates = () => {
                     )}
                   </div>
 
-                  <motion.button
-                    whileTap={{ scale: 0.97 }}
-                    onClick={() => validate(tpl)}
-                    disabled={validating === tpl.id}
-                    className={`mt-2 w-full py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-2 transition-all ${
-                      done
-                        ? "bg-primary text-primary-foreground"
-                        : locked
-                          ? "bg-secondary/60 text-muted-foreground"
-                          : "bg-primary/15 text-primary hover:bg-primary/25"
-                    }`}
-                  >
-                    {done ? (
-                      <>
-                        <motion.span
-                          initial={{ scale: 0 }}
-                          animate={{ scale: 1 }}
-                          transition={{ type: "spring", stiffness: 500 }}
+                  <div className="mt-2 relative h-8">
+                    <AnimatePresence mode="wait" initial={false}>
+                      {done || isValidated ? (
+                        <motion.div
+                          key="done"
+                          initial={{ opacity: 0, scale: 0.6 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ type: "spring", stiffness: 480, damping: 22 }}
+                          className="absolute inset-0 flex items-center justify-center gap-2 rounded-lg bg-primary/20 text-primary text-xs font-semibold"
                         >
-                          <Check className="w-3.5 h-3.5" />
-                        </motion.span>
-                        Validé
-                      </>
-                    ) : locked ? (
-                      <>
-                        <Lock className="w-3 h-3" />
-                        Débloquer Premium
-                      </>
-                    ) : (
-                      "Je valide cette assiette"
-                    )}
-                  </motion.button>
+                          <Check className="w-4 h-4" strokeWidth={3} />
+                          Assiette validée
+                        </motion.div>
+                      ) : (
+                        <motion.button
+                          key="cta"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          whileTap={{ scale: 0.97 }}
+                          onClick={() => validate(tpl)}
+                          disabled={validating === tpl.id}
+                          className={`absolute inset-0 rounded-lg text-xs font-medium flex items-center justify-center gap-2 transition-colors press-tap ${
+                            locked
+                              ? "bg-secondary/60 text-muted-foreground"
+                              : "bg-primary/15 text-primary hover:bg-primary/25"
+                          }`}
+                        >
+                          {locked ? (
+                            <>
+                              <Lock className="w-3 h-3" />
+                              Débloquer Premium
+                            </>
+                          ) : (
+                            "Je valide cette assiette"
+                          )}
+                        </motion.button>
+                      )}
+                    </AnimatePresence>
+                  </div>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </motion.div>
