@@ -3,6 +3,7 @@ import { LayoutDashboard, Utensils, CheckSquare, User, Shield } from "lucide-rea
 import { useAuth } from "@/hooks/useAuth";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { AnimatePresence, motion } from "framer-motion";
 
 const navItems = [
   { path: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -31,6 +32,14 @@ const AppLayout = () => {
     ? [...navItems, { path: "/coach", icon: Shield, label: "Coach" }]
     : navItems;
 
+  const activeIndex = allNavItems.findIndex((i) => i.path === location.pathname);
+  const prevIndex =
+    ((typeof window !== "undefined" && (window as any).__kairos_prevNav) as number | undefined) ?? activeIndex;
+  const direction = activeIndex >= 0 && activeIndex >= prevIndex ? 1 : -1;
+  if (typeof window !== "undefined" && activeIndex >= 0) {
+    (window as any).__kairos_prevNav = activeIndex;
+  }
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <header
@@ -41,10 +50,20 @@ const AppLayout = () => {
       </header>
 
       <main
-        className="flex-1 px-4 sm:px-6 py-5 max-w-2xl mx-auto w-full"
+        className="flex-1 px-4 sm:px-6 py-5 max-w-2xl mx-auto w-full overflow-x-hidden"
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 5rem)' }}
       >
-        <Outlet />
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, x: direction * 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: direction * -24 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Outlet />
+          </motion.div>
+        </AnimatePresence>
       </main>
 
       <nav
@@ -58,12 +77,28 @@ const AppLayout = () => {
               <button
                 key={item.path}
                 onClick={() => navigate(item.path)}
-                className={`flex flex-col items-center gap-0.5 py-1.5 px-2 rounded-lg transition-colors ${
+                className={`relative flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-lg transition-colors press-tap ${
                   isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <item.icon className="w-5 h-5" />
+                <motion.div
+                  animate={
+                    isActive
+                      ? { scale: [1, 1.25, 0.95, 1.08, 1], y: [0, -2, 0] }
+                      : { scale: 1, y: 0 }
+                  }
+                  transition={{ duration: 0.55, ease: [0.34, 1.56, 0.64, 1] }}
+                >
+                  <item.icon className="w-5 h-5" />
+                </motion.div>
                 <span className="text-[10px] font-medium">{item.label}</span>
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-dot"
+                    className="absolute -bottom-0.5 w-1 h-1 rounded-full bg-primary"
+                    transition={{ type: "spring", stiffness: 400, damping: 28 }}
+                  />
+                )}
               </button>
             );
           })}
