@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { User, Mail, Target, Activity, ChevronRight, LogOut, Ruler, Weight, Calendar, Users, KeyRound } from "lucide-react";
+import { User, Mail, Target, Activity, ChevronRight, LogOut, Ruler, Weight, Calendar, Users, KeyRound, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,6 +17,7 @@ const Profile = () => {
   const { profile, loading } = useProfile();
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
+  const [showEmail, setShowEmail] = useState(false);
 
   const [form, setForm] = useState({
     first_name: "",
@@ -81,6 +82,14 @@ const Profile = () => {
   const memberSince = user?.created_at
     ? new Date(user.created_at).toLocaleDateString("fr-FR", { month: "long", year: "numeric" })
     : "—";
+
+  const maskEmail = (email?: string | null) => {
+    if (!email) return "—";
+    const [local, domain] = email.split("@");
+    if (!domain) return "—";
+    const visible = local.slice(0, 2);
+    return `${visible}${"*".repeat(Math.max(local.length - 2, 1))}@${domain}`;
+  };
 
   return (
     <div className="space-y-5 animate-fade-in">
@@ -171,8 +180,25 @@ const Profile = () => {
           {/* Info Cards */}
           <div className="glass-card p-4 space-y-3">
             <h2 className="text-sm font-semibold">Informations</h2>
+            <div className="flex items-center justify-between py-2 border-b border-border/30">
+              <div className="flex items-center gap-3">
+                <Mail className="w-4 h-4 text-muted-foreground" />
+                <span className="text-xs text-muted-foreground">Email</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-medium">
+                  {showEmail ? user?.email || "—" : maskEmail(user?.email)}
+                </span>
+                <button
+                  onClick={() => setShowEmail((v) => !v)}
+                  className="text-muted-foreground hover:text-foreground press-tap"
+                  aria-label={showEmail ? "Masquer l'email" : "Afficher l'email"}
+                >
+                  {showEmail ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+            </div>
             {[
-              { icon: Mail, label: "Email", value: user?.email || "—" },
               { icon: Target, label: "Objectif", value: form.goal || "Non défini" },
               { icon: Activity, label: "Activité", value: form.activity_level || "Non défini" },
               { icon: Users, label: "Sexe", value: form.sex || "Non défini" },

@@ -3,6 +3,7 @@ import { AlertTriangle, Droplets, Zap, Target, X, Heart, Mic, Wind } from "lucid
 import { getCraquageResponse } from "@/data/craquageMessages";
 import { useDailyState } from "@/hooks/useDailyState";
 import BreathingGuide from "./BreathingGuide";
+import { logCraquage } from "@/lib/craquageLog";
 import { AnimatePresence, motion } from "framer-motion";
 
 type Step = { icon: typeof Zap; label: string; text: string; breathing?: boolean };
@@ -15,6 +16,7 @@ const CraquageMode = () => {
 
   const handleOpen = () => {
     setResponse(getCraquageResponse());
+    logCraquage();
     setOpen(true);
   };
 

@@ -112,12 +112,37 @@ const CycleModule = ({ preview = false }: { preview?: boolean } = {}) => {
   const [periodDate, setPeriodDate] = useState(profile?.cycle_last_period_date ?? "");
   const [length, setLength] = useState(String(profile?.cycle_length ?? 28));
   const [previewDay, setPreviewDay] = useState(3);
+  const [simOn, setSimOn] = useState(false);
   const [saving, setSaving] = useState(false);
 
   if (!preview && (!profile || profile.sex !== "Femme")) return null;
 
   // Admin preview mode: simulate any phase day for fine-tuning
   if (preview) {
+    const hasRealData = !!profile?.cycle_last_period_date;
+
+    if (!simOn) {
+      return (
+        <div className="glass-card p-4 space-y-3 border-l-2 border-border">
+          <div className="flex items-center gap-2">
+            <Heart className="w-4 h-4 text-muted-foreground" />
+            <h2 className="text-sm font-semibold">Cycle féminin</h2>
+          </div>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            {hasRealData
+              ? "Données de cycle enregistrées sur ce compte. La simulation ci-dessous ne reflète pas ces données."
+              : "Aucune donnée enregistrée — configure ton cycle dans Profil."}
+          </p>
+          <button
+            onClick={() => setSimOn(true)}
+            className="text-[11px] text-primary font-medium hover:underline press-tap"
+          >
+            Activer la simulation (aperçu design)
+          </button>
+        </div>
+      );
+    }
+
     const cycleLength = 28;
     const today = new Date();
     const fakeLast = new Date(today);
@@ -132,6 +157,17 @@ const CycleModule = ({ preview = false }: { preview?: boolean } = {}) => {
     ];
     return (
       <div className="space-y-3">
+        <div className="rounded-lg px-3 py-2 border border-stack-safety bg-stack-safety/10 flex items-center justify-between gap-2">
+          <p className="text-[10px] uppercase tracking-wider font-bold">
+            ⚠ Données simulées — aucune donnée réelle
+          </p>
+          <button
+            onClick={() => setSimOn(false)}
+            className="text-[10px] underline shrink-0"
+          >
+            Quitter
+          </button>
+        </div>
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold">Cycle féminin · Aperçu</h2>
           <div className="flex items-center gap-2">
