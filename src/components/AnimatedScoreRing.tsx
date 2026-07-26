@@ -27,6 +27,7 @@ const AnimatedScoreRing = ({ score, size = 96, label = "/ 100" }: Props) => {
   }, [target, progress]);
 
   const glow = target >= 80;
+  const empty = score === null;
 
   return (
     <div
@@ -38,10 +39,11 @@ const AnimatedScoreRing = ({ score, size = 96, label = "/ 100" }: Props) => {
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke="hsl(var(--primary) / 0.18)"
+          stroke={empty ? "hsl(var(--muted-foreground) / 0.25)" : "hsl(var(--primary) / 0.18)"}
           strokeWidth={stroke}
           fill="none"
         />
+        {!empty && (
         <motion.circle
           cx={size / 2}
           cy={size / 2}
@@ -53,10 +55,13 @@ const AnimatedScoreRing = ({ score, size = 96, label = "/ 100" }: Props) => {
           strokeDasharray={circ}
           style={{ strokeDashoffset: dashOffset }}
         />
+        )}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-2xl font-bold gradient-text tabular-nums">
-          {score === null ? "–" : display}
+        <span
+          className={`text-2xl font-bold tabular-nums ${empty ? "text-muted-foreground/60" : "gradient-text"}`}
+        >
+          {empty ? "--" : display}
         </span>
         <span className="text-[9px] text-muted-foreground">{label}</span>
       </div>
