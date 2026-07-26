@@ -4,7 +4,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Users, FileText, ChevronDown, ChevronUp, Send, Shield, UtensilsCrossed, Eye, EyeOff, Heart, AlertTriangle, Mic } from "lucide-react";
+import { Users, FileText, ChevronDown, ChevronUp, Send, Shield, UtensilsCrossed, Eye, EyeOff, Heart, AlertTriangle, Mic, Lock, ArrowRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import CycleModule from "@/components/CycleModule";
 import CraquageMode from "@/components/CraquageMode";
 import VoiceRecorder from "@/components/coach/VoiceRecorder";
@@ -46,6 +47,7 @@ interface MealSummary {
 
 const CoachAdmin = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [isCoach, setIsCoach] = useState<boolean | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
@@ -186,9 +188,48 @@ const CoachAdmin = () => {
 
   if (!isCoach) {
     return (
-      <div className="text-center py-20 space-y-3">
-        <Shield className="w-10 h-10 text-muted-foreground mx-auto" />
-        <p className="text-muted-foreground text-sm">Accès réservé aux coachs et administrateurs.</p>
+      <div className="space-y-4 animate-fade-in py-6">
+        <div
+          className="glass-card p-6 text-center space-y-3"
+          style={{ borderColor: "hsl(43 74% 55% / 0.4)" }}
+        >
+          <div
+            className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center"
+            style={{ background: "hsl(43 74% 55% / 0.14)" }}
+          >
+            <Lock className="w-5 h-5" style={{ color: "hsl(43 74% 60%)" }} />
+          </div>
+          <h1 className="text-lg font-bold">Espace réservé aux clients coaching Prime Lab</h1>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            Cet espace est le poste de pilotage de ton coach. Il s'active dès que tu
+            rejoins le coaching Prime Lab.
+          </p>
+        </div>
+
+        <div className="glass-card p-5 space-y-3">
+          <h2 className="text-sm font-semibold">Ce que débloque l'accès</h2>
+          {[
+            "Pilotage personnalisé de ton plan nutrition et entraînement",
+            "Module Cycle féminin complet",
+            "Suivi coach en temps réel (messages écrits et vocaux)",
+          ].map((t) => (
+            <div key={t} className="flex items-start gap-2.5">
+              <Shield className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "hsl(43 74% 60%)" }} />
+              <p className="text-xs leading-relaxed">{t}</p>
+            </div>
+          ))}
+          <button
+            onClick={() => navigate("/coaching")}
+            className="w-full py-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 press-tap"
+            style={{
+              background: "hsl(43 74% 55% / 0.15)",
+              border: "1px solid hsl(43 74% 55% / 0.45)",
+              color: "hsl(43 74% 65%)",
+            }}
+          >
+            Devenir client coaching <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
     );
   }
