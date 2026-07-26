@@ -12,6 +12,8 @@ import CoachNudgeCard from "@/components/CoachNudgeCard";
 import DisciplineContract from "@/components/DisciplineContract";
 import CycleModule from "@/components/CycleModule";
 import CraquageMode from "@/components/CraquageMode";
+import PrimeLabCard from "@/components/PrimeLabCard";
+import ConversionTriggers from "@/components/ConversionTriggers";
 import { useDailyState } from "@/hooks/useDailyState";
 
 const Dashboard = () => {
@@ -21,6 +23,7 @@ const Dashboard = () => {
   const { profile } = useProfile();
   const { mode } = useDailyState();
   const [weekData, setWeekData] = useState<{ day: string; score: number }[]>([]);
+  const [hasCheck, setHasCheck] = useState(false);
   const [stats, setStats] = useState({ energy: "–", sleep: "–", streak: 0, todayDone: false });
 
   useEffect(() => {
@@ -34,6 +37,7 @@ const Dashboard = () => {
         .limit(7);
 
       if (checks && checks.length > 0) {
+        setHasCheck(true);
         const days = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
         const chartData = checks.reverse().map((c) => {
           const d = new Date(c.check_date);
@@ -75,7 +79,7 @@ const Dashboard = () => {
     month: "long",
   });
 
-  const totalScore = weekData.length > 0
+  const totalScore = hasCheck && weekData.length > 0
     ? Math.round(weekData.reduce((a, b) => a + b.score, 0) / weekData.length)
     : null;
 
@@ -97,15 +101,20 @@ const Dashboard = () => {
       {/* Coach nudge */}
       <CoachNudgeCard />
 
+      {/* Déclencheurs contextuels de conversion */}
+      <ConversionTriggers />
+
       {/* Score + CTA */}
       <div className="glass-card p-5 flex items-center gap-5 premium-shadow">
         <AnimatedScoreRing score={totalScore} size={80} />
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-sm">Score moyen</p>
           <p className="text-muted-foreground text-xs mt-1 leading-relaxed">
-            {stats.todayDone
-              ? "Check du jour effectué. Reste constant."
-              : "Fais ton check pour voir ton score."}
+            {!hasCheck
+              ? "Aucun check enregistré. Fais ton premier check pour débloquer ton score."
+              : stats.todayDone
+                ? "Check du jour effectué. Reste constant."
+                : "Score basé sur tes derniers checks. Fais celui du jour pour l'actualiser."}
           </p>
           {!stats.todayDone && (
             <button
@@ -148,6 +157,9 @@ const Dashboard = () => {
 
       {/* Daily Plan */}
       <DailyPlan />
+
+      {/* Coaching Prime Lab */}
+      <PrimeLabCard />
 
       {/* Cycle Module (femmes uniquement) */}
       <CycleModule />
