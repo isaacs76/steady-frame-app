@@ -1,9 +1,15 @@
 import { motion } from "framer-motion";
 import { Crown, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useDietContract } from "@/hooks/useDietContract";
+import { weekdayLabel } from "@/data/supportMessages";
 
 const PrimeLabCard = () => {
   const navigate = useNavigate();
+  const { pattern } = useDietContract();
+  const message = pattern
+    ? `Tes ${weekdayLabel(pattern.weekday)}s sont ton point faible. Un coach Prime Lab peut construire une stratégie pour ce jour précis.`
+    : "Tu veux aller plus loin ? Un coach Prime Lab peut personnaliser ton plan nutrition et entraînement.";
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
@@ -36,10 +42,7 @@ const PrimeLabCard = () => {
             </p>
           </div>
         </div>
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          Tu veux aller plus loin ? Un coach Prime Lab peut personnaliser ton plan
-          nutrition et entraînement.
-        </p>
+        <p className="text-xs text-muted-foreground leading-relaxed">{message}</p>
         <motion.button
           whileTap={{ scale: 0.98 }}
           onClick={() => navigate("/coaching")}

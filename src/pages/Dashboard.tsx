@@ -14,6 +14,7 @@ import CycleModule from "@/components/CycleModule";
 import CraquageMode from "@/components/CraquageMode";
 import PrimeLabCard from "@/components/PrimeLabCard";
 import ConversionTriggers from "@/components/ConversionTriggers";
+import WeeklyReport from "@/components/WeeklyReport";
 import { useDailyState } from "@/hooks/useDailyState";
 
 const Dashboard = () => {
@@ -98,13 +99,23 @@ const Dashboard = () => {
         <p className="text-sm font-medium leading-relaxed">"{dailyQuote.quote}"</p>
       </div>
 
-      {/* Coach nudge */}
+      {/* 1. Contrat de discipline — cœur de l'app */}
+      <DisciplineContract />
+
+      {/* 2. Coach nudge */}
       <CoachNudgeCard />
 
-      {/* Déclencheurs contextuels de conversion */}
-      <ConversionTriggers />
+      {/* 3. Mode anti-craquage — accessible immédiatement */}
+      <CraquageMode />
 
-      {/* Score + CTA */}
+      {/* 4. Coaching Prime Lab + déclencheurs de conversion */}
+      <ConversionTriggers />
+      <PrimeLabCard />
+
+      {/* 5. Bilan hebdomadaire narratif */}
+      <WeeklyReport />
+
+      {/* Score secondaire */}
       <div className="glass-card p-5 flex items-center gap-5 premium-shadow">
         <AnimatedScoreRing score={totalScore} size={80} />
         <div className="flex-1 min-w-0">
@@ -126,9 +137,6 @@ const Dashboard = () => {
           )}
         </div>
       </div>
-
-      {/* Discipline Contract */}
-      <DisciplineContract />
 
       {/* Metrics */}
       <div className="grid grid-cols-3 gap-3">
@@ -158,14 +166,8 @@ const Dashboard = () => {
       {/* Daily Plan */}
       <DailyPlan />
 
-      {/* Coaching Prime Lab */}
-      <PrimeLabCard />
-
       {/* Cycle Module (femmes uniquement) */}
       <CycleModule />
-
-      {/* Mode anti-craquage */}
-      <CraquageMode />
 
       {/* Chart */}
       {weekData.length > 0 && (

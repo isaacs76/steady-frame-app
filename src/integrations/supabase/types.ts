@@ -95,6 +95,30 @@ export type Database = {
         }
         Relationships: []
       }
+      diet_checks: {
+        Row: {
+          check_date: string
+          created_at: string
+          id: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          check_date?: string
+          created_at?: string
+          id?: string
+          status: string
+          user_id: string
+        }
+        Update: {
+          check_date?: string
+          created_at?: string
+          id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       foods: {
         Row: {
           calories_per_100g: number
@@ -251,9 +275,12 @@ export type Database = {
           goal: string | null
           height_cm: number | null
           id: string
+          is_coaching_client: boolean
           is_premium: boolean
           last_name: string | null
           onboarding_completed: boolean
+          pattern_detected: boolean
+          pattern_weekday: number | null
           sex: string | null
           updated_at: string
           weight_kg: number | null
@@ -269,9 +296,12 @@ export type Database = {
           goal?: string | null
           height_cm?: number | null
           id: string
+          is_coaching_client?: boolean
           is_premium?: boolean
           last_name?: string | null
           onboarding_completed?: boolean
+          pattern_detected?: boolean
+          pattern_weekday?: number | null
           sex?: string | null
           updated_at?: string
           weight_kg?: number | null
@@ -287,9 +317,12 @@ export type Database = {
           goal?: string | null
           height_cm?: number | null
           id?: string
+          is_coaching_client?: boolean
           is_premium?: boolean
           last_name?: string | null
           onboarding_completed?: boolean
+          pattern_detected?: boolean
+          pattern_weekday?: number | null
           sex?: string | null
           updated_at?: string
           weight_kg?: number | null
@@ -311,6 +344,39 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      weekly_reports: {
+        Row: {
+          avg_score: number | null
+          content: string
+          created_at: string
+          days_held: number
+          id: string
+          jokers_used: number
+          user_id: string
+          week_start: string
+        }
+        Insert: {
+          avg_score?: number | null
+          content: string
+          created_at?: string
+          days_held?: number
+          id?: string
+          jokers_used?: number
+          user_id: string
+          week_start: string
+        }
+        Update: {
+          avg_score?: number | null
+          content?: string
+          created_at?: string
+          days_held?: number
+          id?: string
+          jokers_used?: number
+          user_id?: string
+          week_start?: string
         }
         Relationships: []
       }
