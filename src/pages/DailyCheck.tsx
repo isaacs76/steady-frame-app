@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { CheckCircle2, ArrowRight } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { CheckCircle2, ArrowRight, Flame, Shield, HeartHandshake } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,6 +8,9 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import SwipeCheckCards, { CheckStep } from "@/components/check/SwipeCheckCards";
 import AnimatedScoreRing from "@/components/AnimatedScoreRing";
+import { useDietContract } from "@/hooks/useDietContract";
+import { getSupportMessage } from "@/data/supportMessages";
+import type { DietStatus, ContractState } from "@/lib/dietContract";
 
 // 3 étapes condensées : Énergie+Sommeil, Corps, Mental
 const steps: CheckStep[] = [
