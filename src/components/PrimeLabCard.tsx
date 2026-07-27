@@ -42,10 +42,7 @@ const PrimeLabCard = () => {
             </p>
           </div>
         </div>
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          Tu veux aller plus loin ? Un coach Prime Lab peut personnaliser ton plan
-          nutrition et entraînement.
-        </p>
+        <p className="text-xs text-muted-foreground leading-relaxed">{message}</p>
         <motion.button
           whileTap={{ scale: 0.98 }}
           onClick={() => navigate("/coaching")}
