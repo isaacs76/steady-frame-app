@@ -9,6 +9,7 @@ import { useNavigate } from "react-router-dom";
 import CycleModule from "@/components/CycleModule";
 import CraquageMode from "@/components/CraquageMode";
 import VoiceRecorder from "@/components/coach/VoiceRecorder";
+import { useCoachingClient } from "@/hooks/useCoachingClient";
 
 interface Member {
   id: string;
@@ -50,6 +51,7 @@ const CoachAdmin = () => {
   const navigate = useNavigate();
   const [isCoach, setIsCoach] = useState<boolean | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const { isCoachingClient, loading: clientLoading } = useCoachingClient();
   const [showPreview, setShowPreview] = useState(false);
   const [members, setMembers] = useState<Member[]>([]);
   const [expandedMember, setExpandedMember] = useState<string | null>(null);
@@ -178,7 +180,7 @@ const CoachAdmin = () => {
     setMemberNotes((prev) => ({ ...prev, [memberId]: data || [] }));
   };
 
-  if (loading) {
+  if (loading || clientLoading) {
     return (
       <div className="flex items-center justify-center py-20">
         <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
@@ -186,7 +188,7 @@ const CoachAdmin = () => {
     );
   }
 
-  if (!isCoach) {
+  if (!isCoachingClient) {
     return (
       <div className="space-y-4 animate-fade-in py-6">
         <div

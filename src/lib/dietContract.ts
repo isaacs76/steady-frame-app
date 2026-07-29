@@ -33,6 +33,8 @@ export type ContractState = {
   jokersRemaining: number;
   todayStatus: DietStatus | null;
   heldThisWeek: number;
+  answeredLast7: number;
+  score: number | null;
   pattern: { weekday: number; count: number } | null;
 };
 
@@ -71,8 +73,10 @@ export function computeContract(
 
   // Jours tenus sur les 7 derniers jours
   let heldThisWeek = 0;
+  let answeredLast7 = 0;
   for (let i = 0; i < 7; i++) {
     const s = map.get(shiftISO(today, -i));
+    if (s) answeredLast7++;
     if (s === "held" || s === "joker") heldThisWeek++;
   }
 
@@ -98,6 +102,8 @@ export function computeContract(
     jokersRemaining: Math.max(0, jokersTotal - jokersUsed),
     todayStatus: map.get(today) ?? null,
     heldThisWeek,
+    answeredLast7,
+    score: answeredLast7 === 0 ? null : Math.round((heldThisWeek / answeredLast7) * 100),
     pattern,
   };
 }

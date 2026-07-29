@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./useAuth";
+import { useProfile } from "./useProfile";
 
 /**
  * Statut client coaching Prime Lab.
@@ -9,7 +10,8 @@ import { useAuth } from "./useAuth";
  */
 export function useCoachingClient() {
   const { user } = useAuth();
-  const [isCoachingClient] = useState(false);
+  const { profile, loading: profileLoading } = useProfile();
+  const isCoachingClient = profile?.is_coaching_client === true;
   const [isStaff, setIsStaff] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -35,5 +37,10 @@ export function useCoachingClient() {
     };
   }, [user]);
 
-  return { isCoachingClient, isStaff, hasCoachAccess: isCoachingClient || isStaff, loading };
+  return {
+    isCoachingClient,
+    isStaff,
+    hasCoachAccess: isCoachingClient,
+    loading: loading || profileLoading,
+  };
 }

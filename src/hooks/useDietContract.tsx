@@ -18,6 +18,8 @@ const EMPTY: ContractState = {
   jokersRemaining: 2,
   todayStatus: null,
   heldThisWeek: 0,
+  answeredLast7: 0,
+  score: null,
   pattern: null,
 };
 
