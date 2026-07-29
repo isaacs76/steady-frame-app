@@ -15,7 +15,7 @@ const Nutrition = () => {
       <div>
         <h1 className="text-xl font-bold">Nutrition</h1>
         <p className="text-muted-foreground text-sm mt-0.5">
-          Assiettes, recettes et calculateur
+          Recettes et calculateur
         </p>
       </div>
 
@@ -41,7 +41,7 @@ const Nutrition = () => {
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            {t === "assiettes" ? "Assiettes & Calculateur" : "Recettes"}
+            {t === "assiettes" ? "Recettes & Calculateur" : "Recettes"}
           </button>
         ))}
       </div>
