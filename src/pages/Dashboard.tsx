@@ -16,6 +16,7 @@ import PrimeLabCard from "@/components/PrimeLabCard";
 import ConversionTriggers from "@/components/ConversionTriggers";
 import WeeklyReport from "@/components/WeeklyReport";
 import { useDailyState } from "@/hooks/useDailyState";
+import { useDietContract } from "@/hooks/useDietContract";
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -23,9 +24,10 @@ const Dashboard = () => {
   const dailyQuote = getDailyQuote();
   const { profile } = useProfile();
   const { mode } = useDailyState();
+  const contract = useDietContract();
   const [weekData, setWeekData] = useState<{ day: string; score: number }[]>([]);
   const [hasCheck, setHasCheck] = useState(false);
-  const [stats, setStats] = useState({ energy: "–", sleep: "–", streak: 0, todayDone: false });
+  const [stats, setStats] = useState({ energy: "–", sleep: "–" });
 
   useEffect(() => {
     if (!user) return;
@@ -50,20 +52,9 @@ const Dashboard = () => {
         setWeekData(chartData);
 
         const latest = checks[checks.length - 1];
-        const today = new Date().toISOString().split("T")[0];
-        
-        let streak = 0;
-        const sorted = [...checks].reverse();
-        for (const c of sorted) {
-          if (c.energy) streak++;
-          else break;
-        }
-
         setStats({
           energy: latest.energy ? `${latest.energy}/5` : "–",
           sleep: latest.sleep_hours ? `${Math.round(Number(latest.sleep_hours))}/5` : "–",
-          streak,
-          todayDone: sorted[0]?.check_date === today,
         });
       }
     };
@@ -80,9 +71,9 @@ const Dashboard = () => {
     month: "long",
   });
 
-  const totalScore = hasCheck && weekData.length > 0
-    ? Math.round(weekData.reduce((a, b) => a + b.score, 0) / weekData.length)
-    : null;
+  // Source unique de vérité : le Contrat de Discipline.
+  const totalScore = contract.score;
+  const todayDone = contract.todayStatus !== null;
 
   const auraClass =
     mode === "critical" ? "aura-recovery" : mode === "optimal" ? "aura-energy" : "";
@@ -121,13 +112,11 @@ const Dashboard = () => {
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-sm">Score moyen</p>
           <p className="text-muted-foreground text-xs mt-1 leading-relaxed">
-            {!hasCheck
+            {totalScore === null
               ? "Aucun check enregistré. Fais ton premier check pour débloquer ton score."
-              : stats.todayDone
-                ? "Check du jour effectué. Reste constant."
-                : "Score basé sur tes derniers checks. Fais celui du jour pour l'actualiser."}
+              : `${contract.heldThisWeek} jour${contract.heldThisWeek > 1 ? "s" : ""} tenu${contract.heldThisWeek > 1 ? "s" : ""} sur ${contract.answeredLast7} jour${contract.answeredLast7 > 1 ? "s" : ""} renseigné${contract.answeredLast7 > 1 ? "s" : ""} (7 derniers jours).`}
           </p>
-          {!stats.todayDone && (
+          {!todayDone && (
             <button
               onClick={() => navigate("/check")}
               className="inline-flex items-center gap-1 text-primary text-xs font-medium mt-2 hover:underline"
@@ -158,7 +147,7 @@ const Dashboard = () => {
           <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
             <Target className="w-3.5 h-3.5 text-primary" />
           </div>
-          <p className="text-lg font-bold">{stats.streak}<span className="text-xs text-muted-foreground font-medium ml-0.5">/7j</span></p>
+          <p className="text-lg font-bold">{contract.heldThisWeek}<span className="text-xs text-muted-foreground font-medium ml-0.5">/7j</span></p>
           <span className="text-[10px] text-muted-foreground">Série</span>
         </div>
       </div>

@@ -223,6 +223,24 @@ const CycleModule = ({ preview = false }: { preview?: boolean } = {}) => {
     window.location.reload();
   };
 
+  if (!profile.cycle_last_period_date && !editing) {
+    return (
+      <div className="glass-card p-4 space-y-3 border-l-2 border-border">
+        <div className="flex items-center gap-2">
+          <Heart className="w-4 h-4 text-muted-foreground" />
+          <h2 className="text-sm font-semibold">Cycle féminin</h2>
+        </div>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          Configure ton cycle dans ton profil pour activer ce module. Aucune donnée n'est
+          affichée tant que tu n'as rien renseigné.
+        </p>
+        <Button onClick={() => setEditing(true)} className="w-full h-10 text-sm">
+          Configurer mon cycle
+        </Button>
+      </div>
+    );
+  }
+
   if (!profile.cycle_last_period_date || editing) {
     return (
       <div className="glass-card p-4 space-y-3 border-l-2 border-primary/40">
