@@ -41,7 +41,7 @@ const Nutrition = () => {
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            {t === "assiettes" ? "Recettes & Calculateur" : "Recettes"}
+            {t === "assiettes" ? "Calculateur" : "Recettes"}
           </button>
         ))}
       </div>
