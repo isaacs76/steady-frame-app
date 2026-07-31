@@ -11,7 +11,6 @@ const CONTACT_EMAIL = "aboubakarisangol@outlook.fr";
 
 const benefits = [
   "Plan nutrition personnalisé, ajusté chaque semaine",
-  "Programme d'entraînement adapté à ton niveau et ton matériel",
   "Module Cycle féminin complet et piloté par ton coach",
   "Suivi coach en temps réel (messages écrits et vocaux)",
   "Bilan mensuel : énergie, composition corporelle, objectifs",
@@ -73,19 +72,6 @@ const Coaching = () => {
             <p className="text-xs leading-relaxed">{b}</p>
           </div>
         ))}
-      </div>
-
-      <div
-        className="glass-card p-5 flex items-center justify-between"
-        style={{ borderColor: "hsl(43 74% 55% / 0.35)" }}
-      >
-        <div>
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Tarif</p>
-          <p className="text-2xl font-bold">150 – 300 €<span className="text-sm font-normal text-muted-foreground">/mois</span></p>
-        </div>
-        <p className="text-[10px] text-muted-foreground max-w-[45%] text-right leading-relaxed">
-          Selon la formule et la fréquence de suivi. Sans engagement long.
-        </p>
       </div>
 
       <div className="glass-card p-5 space-y-3">

@@ -211,7 +211,7 @@ const CoachAdmin = () => {
         <div className="glass-card p-5 space-y-3">
           <h2 className="text-sm font-semibold">Ce que débloque l'accès</h2>
           {[
-            "Pilotage personnalisé de ton plan nutrition et entraînement",
+            "Pilotage personnalisé de ton plan nutrition",
             "Module Cycle féminin complet",
             "Suivi coach en temps réel (messages écrits et vocaux)",
           ].map((t) => (
