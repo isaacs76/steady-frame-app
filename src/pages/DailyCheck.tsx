@@ -284,7 +284,9 @@ const DailyCheck = () => {
           {choices.map((c) => (
             <motion.button
               key={c.status}
-              whileTap={{ scale: 0.98 }}
+              whileTap={{ scale: 0.97 }}
+              animate={contract.todayStatus === c.status ? { scale: [1, 1.02, 1] } : { scale: 1 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               disabled={saving}
               onClick={() => answer(c.status)}
               className={`w-full rounded-xl border-2 p-4 text-left transition-colors disabled:opacity-50 ${c.border} ${
