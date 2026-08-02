@@ -95,6 +95,27 @@ const Coaching = () => {
 
       <div className="glass-card p-5 space-y-3">
         <h2 className="text-sm font-semibold">Être recontacté</h2>
+        {status === "sent" ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.25 }}
+            className="flex flex-col items-center text-center gap-2 py-4"
+          >
+            <CheckCircle2 className="w-8 h-8" style={{ color: GOLD }} />
+            <p className="text-sm font-semibold">Ta demande a bien été envoyée</p>
+            <p className="text-xs text-muted-foreground">
+              Je te réponds sous 48h ouvrées à l'adresse {form.email}.
+            </p>
+            <button
+              onClick={() => navigate("/dashboard")}
+              className="mt-1 text-xs text-muted-foreground underline press-tap"
+            >
+              Revenir au dashboard
+            </button>
+          </motion.div>
+        ) : (
+          <>
         <Input
           placeholder="Ton prénom"
           value={form.name}
@@ -113,21 +134,37 @@ const Coaching = () => {
           onChange={(e) => setForm({ ...form, message: e.target.value })}
           className="text-sm min-h-[80px]"
         />
+        {error && (
+          <p className="text-xs text-destructive" role="alert">
+            {error}
+          </p>
+        )}
         <motion.button
           whileTap={{ scale: 0.98 }}
           onClick={send}
-          className="w-full py-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 press-tap"
+          disabled={status === "sending"}
+          className="w-full py-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 press-tap disabled:opacity-60"
           style={{
             background: "hsl(43 74% 55% / 0.16)",
             border: "1px solid hsl(43 74% 55% / 0.5)",
             color: "hsl(43 74% 65%)",
           }}
         >
-          <Mail className="w-4 h-4" /> Envoyer ma demande
+          {status === "sending" ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" /> Envoi en cours...
+            </>
+          ) : (
+            <>
+              <Mail className="w-4 h-4" /> Envoyer ma demande
+            </>
+          )}
         </motion.button>
         <p className="text-[10px] text-muted-foreground text-center">
           Réponse sous 48h ouvrées.
         </p>
+          </>
+        )}
       </div>
     </div>
   );
