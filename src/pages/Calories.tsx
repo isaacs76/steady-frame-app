@@ -168,7 +168,7 @@ const Calories = () => {
           <button
             onClick={saveMeal}
             disabled={saving}
-            className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-medium text-sm flex items-center justify-center gap-2 disabled:opacity-50 hover:opacity-90 transition-all"
+            className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-medium text-sm flex items-center justify-center gap-2 disabled:opacity-50 hover:opacity-90 transition-all press-tap"
           >
             <Save className="w-4 h-4" />
             {saving ? "Enregistrement..." : "Enregistrer le repas"}
@@ -194,7 +194,7 @@ const Calories = () => {
               <button
                 key={g}
                 onClick={() => addToMeal(selectedFood, g)}
-                className="py-2 rounded-lg bg-secondary/50 hover:bg-secondary text-xs font-medium transition-colors"
+                className="py-2 rounded-lg bg-secondary/50 hover:bg-secondary text-xs font-medium transition-colors press-tap"
               >
                 {g}g
               </button>
@@ -215,7 +215,7 @@ const Calories = () => {
                 const g = Number(customGrams);
                 addToMeal(selectedFood, Number.isFinite(g) && g > 0 ? g : 100);
               }}
-              className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-all"
+              className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-all press-tap"
             >
               <Plus className="w-4 h-4" />
             </button>
