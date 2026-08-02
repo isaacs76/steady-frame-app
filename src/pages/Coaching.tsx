@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Crown, Check, Mail } from "lucide-react";
+import { ArrowLeft, Crown, Check, Mail, Loader2, CheckCircle2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 
 const GOLD = "hsl(43 74% 55%)";
-const CONTACT_EMAIL = "aboubakarisangol@outlook.fr";
 
 const benefits = [
   "Plan nutrition personnalisé, ajusté chaque semaine",
@@ -20,13 +20,32 @@ const Coaching = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [form, setForm] = useState({ name: "", email: user?.email ?? "", message: "" });
+  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState<string | null>(null);
 
-  const send = () => {
-    const subject = encodeURIComponent("Demande coaching Prime Lab");
-    const body = encodeURIComponent(
-      `Nom : ${form.name}\nEmail : ${form.email}\n\n${form.message}`
-    );
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+  const send = async () => {
+    setError(null);
+    if (!form.name.trim() || !form.email.trim()) {
+      setError("Prénom et email sont nécessaires.");
+      return;
+    }
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) {
+      setError("Cet email ne semble pas valide.");
+      return;
+    }
+    setStatus("sending");
+    const { error: dbError } = await supabase.from("coaching_requests").insert({
+      user_id: user?.id ?? null,
+      first_name: form.name.trim(),
+      email: form.email.trim(),
+      message: form.message.trim() || null,
+    });
+    if (dbError) {
+      setStatus("idle");
+      setError("L'envoi a échoué. Vérifie ta connexion et réessaie.");
+      return;
+    }
+    setStatus("sent");
   };
 
   return (
