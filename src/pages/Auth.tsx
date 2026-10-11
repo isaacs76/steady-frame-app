@@ -179,14 +179,10 @@ const Auth = () => {
             <div className="relative">
               <Input
                 type={showPassword ? "text" : "password"}
-                placeholder={
-                  mode === "login" && email.trim().toLowerCase() === ADMIN_EMAIL
-                    ? "Optionnel pour l'admin"
-                    : "Mot de passe"
-                }
+                placeholder="Mot de passe"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                required={!(mode === "login" && email.trim().toLowerCase() === ADMIN_EMAIL)}
+                required
                 minLength={6}
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
               />
