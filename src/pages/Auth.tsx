@@ -8,7 +8,6 @@ import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 
 type Mode = "login" | "signup" | "forgot";
 
-const ADMIN_EMAIL = "aboubakarisangol@outlook.fr";
 
 const isNetworkError = (err: unknown) => {
   const msg = (err as any)?.message?.toLowerCase?.() ?? "";
@@ -65,27 +64,6 @@ const Auth = () => {
       // Clean up legacy bypass flag if present
       localStorage.removeItem("kairos_admin_bypass");
 
-      // Admin email: private access is prepared by the backend, then the session stays standard.
-      if (normalizedEmail === ADMIN_EMAIL) {
-        const { data: fnData, error: fnErr } = await supabase.functions.invoke("admin-quick-login", {
-          body: { email: normalizedEmail },
-        });
-        if (fnErr || !fnData?.password) {
-          toast.error("Le backend est indisponible. Réactive Lovable Cloud puis réessaie.");
-          setLoading(false);
-          return;
-        }
-        const { error } = await withRetry(() =>
-          supabase.auth.signInWithPassword({ email: normalizedEmail, password: fnData.password })
-        );
-        if (error) {
-          toast.error(error.message);
-        } else {
-          toast.success("Connexion administrateur réussie");
-          navigate("/dashboard");
-        }
-        return;
-      }
 
       const { error } = await withRetry(() =>
         supabase.auth.signInWithPassword({ email: normalizedEmail, password })
