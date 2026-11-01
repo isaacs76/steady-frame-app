@@ -20,6 +20,10 @@ import SessionStatus from "./pages/SessionStatus";
 import Premium from "./pages/Premium";
 import Coaching from "./pages/Coaching";
 import ProtectedRoute from "./components/ProtectedRoute";
+import SosHome from "./pages/sos/SosHome";
+import SosCategory from "./pages/sos/SosCategory";
+import SosItem from "./pages/sos/SosItem";
+import SosPaywall from "./pages/sos/SosPaywall";
 
 const queryClient = new QueryClient();
 
@@ -36,6 +40,10 @@ const App = () => (
           <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
           <Route path="/premium" element={<ProtectedRoute><Premium /></ProtectedRoute>} />
           <Route path="/coaching" element={<ProtectedRoute><Coaching /></ProtectedRoute>} />
+          <Route path="/sos" element={<ProtectedRoute><SosHome /></ProtectedRoute>} />
+          <Route path="/sos/paywall" element={<ProtectedRoute><SosPaywall /></ProtectedRoute>} />
+          <Route path="/sos/item/:id" element={<ProtectedRoute><SosItem /></ProtectedRoute>} />
+          <Route path="/sos/:slug" element={<ProtectedRoute><SosCategory /></ProtectedRoute>} />
           <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/check" element={<DailyCheck />} />
