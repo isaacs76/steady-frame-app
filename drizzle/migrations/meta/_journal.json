@@ -8,6 +8,13 @@
       "when": 1793544278386,
       "tag": "0000_create_secure_sos_catalogue",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793544320817,
+      "tag": "0001_restrict_sos_default_privileges",
+      "breakpoints": true
     }
   ]
 }
