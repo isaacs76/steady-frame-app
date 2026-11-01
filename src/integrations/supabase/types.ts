@@ -552,7 +552,18 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      sos_items_public: {
+        Row: {
+          category_id: string | null
+          duration_sec: number | null
+          id: string | null
+          is_free: boolean | null
+          sort_order: number | null
+          title: string | null
+          type: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       has_role: {
@@ -564,6 +575,18 @@ export type Database = {
       }
       has_sos_pro: { Args: never; Returns: boolean }
       is_profile_owner: { Args: { profile_id: string }; Returns: boolean }
+      list_sos_metadata: {
+        Args: never
+        Returns: {
+          category_id: string
+          duration_sec: number
+          id: string
+          is_free: boolean
+          sort_order: number
+          title: string
+          type: string
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "coach" | "user"

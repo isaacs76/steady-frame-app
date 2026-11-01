@@ -15,6 +15,13 @@
       "when": 1793544320817,
       "tag": "0001_restrict_sos_default_privileges",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793544564334,
+      "tag": "0002_sos_metadata_and_outcomes",
+      "breakpoints": true
     }
   ]
 }
