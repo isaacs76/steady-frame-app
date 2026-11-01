@@ -146,6 +146,30 @@ export type Database = {
         }
         Relationships: []
       }
+      entitlements: {
+        Row: {
+          entitlement: string
+          expires_at: string | null
+          source: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          entitlement: string
+          expires_at?: string | null
+          source?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          entitlement?: string
+          expires_at?: string | null
+          source?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       foods: {
         Row: {
           calories_per_100g: number
@@ -356,6 +380,125 @@ export type Database = {
         }
         Relationships: []
       }
+      sos_categories: {
+        Row: {
+          icon: string | null
+          id: string
+          is_active: boolean
+          slug: string
+          sort_order: number
+          subtitle: string | null
+          title: string
+        }
+        Insert: {
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          slug: string
+          sort_order?: number
+          subtitle?: string | null
+          title: string
+        }
+        Update: {
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          slug?: string
+          sort_order?: number
+          subtitle?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
+      sos_items: {
+        Row: {
+          audio_path: string | null
+          body: string | null
+          category_id: string
+          duration_sec: number | null
+          id: string
+          is_free: boolean
+          sort_order: number
+          title: string
+          type: string
+        }
+        Insert: {
+          audio_path?: string | null
+          body?: string | null
+          category_id: string
+          duration_sec?: number | null
+          id?: string
+          is_free?: boolean
+          sort_order?: number
+          title: string
+          type: string
+        }
+        Update: {
+          audio_path?: string | null
+          body?: string | null
+          category_id?: string
+          duration_sec?: number | null
+          id?: string
+          is_free?: boolean
+          sort_order?: number
+          title?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sos_items_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "sos_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sos_sessions: {
+        Row: {
+          category_id: string | null
+          created_at: string
+          id: string
+          item_id: string | null
+          outcome: string | null
+          paywall_shown: boolean
+          user_id: string
+        }
+        Insert: {
+          category_id?: string | null
+          created_at?: string
+          id?: string
+          item_id?: string | null
+          outcome?: string | null
+          paywall_shown?: boolean
+          user_id: string
+        }
+        Update: {
+          category_id?: string | null
+          created_at?: string
+          id?: string
+          item_id?: string | null
+          outcome?: string | null
+          paywall_shown?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sos_sessions_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "sos_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sos_sessions_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "sos_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -419,6 +562,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      has_sos_pro: { Args: never; Returns: boolean }
       is_profile_owner: { Args: { profile_id: string }; Returns: boolean }
     }
     Enums: {
